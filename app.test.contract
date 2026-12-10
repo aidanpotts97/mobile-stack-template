@@ -1,0 +1,39 @@
+test "the home tab greets you and shows the linked mark"
+  expect tree has "root"
+  expect text "greeting" == "Hello from Example App."
+  expect tree has "mark"
+  expect tree has "logo"
+  expect tree has "sticky-label"
+
+test "the header button likes it"
+  tap "like"
+  expect state liked == true
+
+test "feedback explains that submissions are not set up"
+  tap "tab-feedback"
+  expect text "feedback-unavailable" == "Submissions aren't set up yet"
+  expect tree has "feedback-search"
+  expect tree has "note-welcome"
+
+test "a folded cover stays one column" on web
+  size 320x700
+  expect text "layout-mode" == "folded"
+  expect tree missing "wide-pane"
+  expect layout "home-scroll" width <= 320
+
+test "a normal phone stays one column" on web
+  size 390x844
+  expect text "layout-mode" == "phone"
+  expect tree missing "wide-pane"
+  expect layout "home-scroll" width <= 390
+
+test "landscape stays one column" on web
+  size 844x390
+  expect text "layout-mode" == "landscape"
+  expect tree missing "wide-pane"
+
+test "an unfolded window shows the second pane" on web
+  size 1000x700
+  expect text "layout-mode" == "unfolded"
+  expect tree has "wide-pane"
+  expect text "wide-label" == "Wide layout"

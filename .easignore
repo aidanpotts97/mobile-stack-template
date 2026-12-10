@@ -1,0 +1,17 @@
+node_modules/
+.eas-cache/
+.eas-cache/**
+.build/
+.build/**
+dist/
+target/
+.exact/
+vendor/
+backend/
+examples/
+docs/
+*.pem
+*.p8
+*.p12
+.env
+.env.*

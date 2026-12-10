@@ -1,0 +1,50 @@
+# iOS simulator .app, tar.gz, for Expo Simulators.
+# Profile: exact-ios-simulator. Each step is a fresh shell.
+build:
+  name: Exact app (iOS simulator)
+  steps:
+    - eas/checkout
+
+    - eas/restore_cache:
+        name: Restore toolchains
+        inputs:
+          key: exact-template-ios-v1
+          path: .build/eas-cache
+
+    - run:
+        name: Toolchains and public expo/exact
+        command: APP_EAS_CACHE=1 bash scripts/eas-prepare.sh
+
+    - run:
+        name: Metal toolchain
+        command: bash scripts/eas-metal.sh
+
+    - run:
+        name: Build the simulator app
+        id: app
+        outputs: [archive]
+        command: |
+          APP_EAS_CACHE=1 bash scripts/eas-ios.sh simulator
+          app=$(find dist -maxdepth 1 -name '*.app' -type d | head -1)
+          name=$(basename "$app")
+          tar -czf dist/simulator.tar.gz -C dist "$name"
+          set-output archive "$PWD/dist/simulator.tar.gz"
+
+    - eas/save_cache:
+        name: Save toolchains
+        if: ${ always() }
+        inputs:
+          key: exact-template-ios-v1
+          path: .build/eas-cache
+
+    - eas/upload_artifact:
+        name: Upload the simulator app
+        inputs:
+          type: application-archive
+          path: ${ steps.app.archive }
+
+    - eas/upload_artifact:
+        name: Upload the update receipt
+        inputs:
+          type: build-artifact
+          path: dist/ota-bake-simulator.tgz

@@ -1,0 +1,55 @@
+{
+  "host": {
+    "web": {},
+    "ios": {
+      "minimumOS": "17.0",
+      "deviceFamily": [
+        "iphone",
+        "ipad"
+      ]
+    }
+  },
+  "deploy": {
+    "store": {
+      "web": "0",
+      "ios": "A"
+    },
+    "channels": {
+      "prod": "appdrop"
+    },
+    "channel": "prod",
+    "activate": "immediate",
+    "check": {
+      "interval": 60
+    },
+    "signing": {
+      "key": "app-updates",
+      "keys": {
+        "app-updates": "REPLACE_WITH_EXACT_UPDATE_PUBLIC_KEY"
+      }
+    }
+  },
+  "$schema": ".exact/checkout/scripts/app.schema.json",
+  "name": "Example App",
+  "short_name": "Example App",
+  "id": "com.example.app",
+  "start_url": "/",
+  "display": "standalone",
+  "app": {
+    "id": "com.example.app",
+    "name": "Example App"
+  },
+  "version": "1.0.0",
+  "description": "Phone-only Exact starter. Rename it before the first device build.",
+  "orientation": "any",
+  "background_color": "#0c0f14",
+  "theme_color": "#0c0f14",
+  "icons": [
+    {
+      "src": "assets/icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
