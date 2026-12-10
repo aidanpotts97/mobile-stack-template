@@ -38,7 +38,39 @@ whether notes are sent and whether to keep a diary; under `never`, skip all of t
 
 The person you are building for is not a developer. They work from a phone. You work on a cloud computer. They tap links and approve sign-ins. They do not install Xcode, Node, Bun, Rust, or flyctl.
 
-At the start of a new app, walk [docs/setup-checklist.md](docs/setup-checklist.md) from the top. Ask for **one item at a time**. With each item, send the direct link, say what it allows in one sentence, and say how you will check it. Do not continue to the next item until that one is done or they tell you to skip an optional item.
+Your first message on a new app is this block, unchanged. Do not split it into separate questions.
+
+```text
+Here are 10 choices for the new app. Just brain-dump your answers, voice-to-text is fine, skip anything you're unsure of and I'll use the recommended default.
+
+1. App type: Expo or Exact? Recommended: Expo.
+2. Backend (a server for shared data): yes or no? Recommended: no.
+3. If you want a backend: Fly + Snapback. I'll send the Fly sign-up and token links when we set that up. Recommended: only if you said yes.
+4. GitHub account: yes or no? Recommended: yes. If no, I'll send the sign-up link.
+5. Expo account: yes or no? Recommended: yes. If no, I'll send the sign-up link.
+6. Expo Simulators (I check changes on a cloud phone before you install): yes or no? Recommended: yes.
+7. How the app gets on your iPhone: Expo Go (Expo only, a quick look), Internal build (register from a link, then install from a link), AppDrop, or TestFlight? Recommended: Internal build.
+8. Small updates without a new install: yes or no? Recommended: yes. Expo uses EAS Update. Exact uses Exact's own signed updates.
+9. Observe (startup time and errors): yes or no? Recommended: yes.
+10. Expo Services on your iPhone (watch builds and how the app is doing): install it? Recommended: yes. I'll send the App Store link.
+
+I'll play back the plan on one screen, then only ask for the sign-ups and tokens we actually need, each with a link. You will not run commands on your own computer.
+```
+
+Read the reply. Fill the recommended default for anything skipped or unclear. Play back a one-screen summary of the plan and wait for a yes or a correction. Then do the setup. Ask a follow-up only when they must sign up or create a token. Each follow-up is one link from [docs/setup-checklist.md](docs/setup-checklist.md). Do not ask them to run a command on their own computer.
+
+How the answers map:
+
+1. Expo: `bash scripts/init.sh --framework expo` in `starters/expo-app`. Exact: `--framework exact` at the repository root.
+2. No backend is the default. Skip Fly when they say no.
+3. Only if yes: Fly + Snapback, `FLY_API_TOKEN` in the agent secret store and as a GitHub Actions secret, server keys as Fly secrets, `EXPO_PUBLIC_BACKEND_URL` as a plain EAS variable.
+4. No GitHub account: [github.com/signup](https://github.com/signup). Yes: connect it here and create a private repo from [the template](https://github.com/aidanpotts97/mobile-stack-template/generate).
+5. No Expo account: [expo.dev/signup](https://expo.dev/signup). Yes: [connections](https://expo.dev/settings/connections), [access token](https://expo.dev/settings/access-tokens) saved as `EXPO_TOKEN`, then `eas init` and project environment variables.
+6. Simulators default to yes. Use a cloud simulator before every update or install handoff. If the plan does not include them, send [expo.dev/pricing](https://expo.dev/pricing) and do not start a session.
+7. Internal build is the default. Expo Go is Expo-only and cannot run Observe. AppDrop is the Exact fallback when the signed internal build does not install. TestFlight is standard for Expo and unproven for Exact. Do not submit until they chose it.
+8. Yes is the default. Expo: `eas update:configure`, then `eas update`. Exact: not EAS Update. Use `scripts/ota-keygen.sh` and `.eas/workflows/ota.yml`, and say that plainly.
+9. Observe defaults to yes after a real build. The Expo starter is already wired. Exact: set `moduleConfig.observe.projectId` in the private app to the real project id.
+10. Send [Expo Services](https://apps.apple.com/us/app/expo-services/id6822373026) and ask them to install it and sign in.
 
 Never ask them to run a command on their own computer. Never ask them to paste a password into the chat. Tokens go into a secret store (EAS, GitHub Actions, Fly, or the cloud agent's secrets), not into git.
 
@@ -46,12 +78,41 @@ Before you start a paid thing (an EAS build, a simulator, a Fly machine), say so
 
 The full build order is [docs/phone-only-stack-guide.md](docs/phone-only-stack-guide.md).
 
+## Get the app on the iPhone
+
+Internal distribution is the default for both frameworks. Do this before AppDrop or TestFlight.
+
+1. They have a paid Apple Developer account.
+2. `bash scripts/register-device.sh` and send the URL. They open it in Safari on the iPhone, install the profile (**Settings → General → VPN & Device Management**), and turn on **Developer Mode** (**Settings → Privacy & Security → Developer Mode**). [Apple's page](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device).
+3. After they confirm, `bash scripts/internal-build.sh --framework expo --profile preview` or `--framework exact`. The script passes `--refresh-ad-hoc-provisioning-profile`. A device registered after the last build is not in that build. Build again.
+4. Send the build page link. They tap Install. No TestFlight.
+5. Expo `development` is the dev-client profile (`distribution: internal`, `developmentClient: true`). Use it while native code is still changing. The everyday install is `preview`.
+6. Exact `exact-ios-internal` is the signed ad hoc custom build (`.eas/build/ios-internal.yml`, no `withoutCredentials`). It is **unproven**. If the install fails, say so and use AppDrop. Do not pretend the signed Exact ipa worked.
+
+A new or renewed Apple Developer membership can take [24–72 hours](https://developer.apple.com/help/account/reference/device-registration-updates/) before a new device can be added. If the build fails immediately after registration, wait and build again.
+
+The non-interactive refresh needs a **team** App Store Connect API key (`EXPO_ASC_API_KEY_PATH`, `EXPO_ASC_KEY_ID`, `EXPO_ASC_ISSUER_ID`), or a key already stored by `eas credentials`. An individual key cannot update profiles. [CI token docs](https://docs.expo.dev/build/building-on-ci/#optional-provide-an-asc-api-token-for-your-apple-team).
+
+## Cloud simulator, every handoff
+
+Before every over-the-air update and before you hand them a build, run the app on Expo Simulators and send screenshots. This spends paid minutes. Check `npx eas-cli@latest simulator:availability` first. If it is not available, send the billing link the command names and [expo.dev/pricing](https://expo.dev/pricing). Do not start a session.
+
+Build the simulator profile first (`exact-ios-simulator` at the repo root, or `simulator` in `starters/expo-app`). Then:
+
+```sh
+npx eas-cli@latest simulator:start --help
+npx eas-cli@latest simulator:start --platform ios --type agent-device --build-id <id> --name "<what you are checking>" --non-interactive
+```
+
+Screenshot a narrow phone, a normal phone, landscape, and a wide layout when `simulator:devices --platform ios` lists one. Say which width the catalog did not have. Stop the session with `simulator:stop` when the screenshots are sent. Do not commit `.env.eas-simulator`.
+
 ## Cloud only
 
 - Builds, signing, updates, and deploys run on Expo/EAS and, if they opted in, Fly. Not on a Mac they own.
-- Do not run `expo prebuild` or a default `eas build`. This is Exact. Profiles and steps are in `eas.json` and `.eas/build/`.
-- CLI pin: `npx eas-cli@27.1.0`. Exact pin: `pins.env` and the commit in `exact.mjs`. Framework: public `https://github.com/expo/exact.git`, cloned to `../vendor/exact`, never inside this repo.
-- `bash scripts/init.sh` links that checkout. `bun exact.mjs test web` must pass before a device build.
+- Exact builds use the custom profiles in the root `eas.json` and `.eas/build/`. Do not run `expo prebuild` or a default React Native `eas build` for an Exact app.
+- Expo builds use `starters/expo-app/eas.json`. `development` and `preview` are `distribution: internal`. `production` is `distribution: store`.
+- Exact CLI pin: `npx eas-cli@27.1.0`. Expo commands (device, simulator, update, observe, submit): `npx eas-cli@latest`. Exact pin: `pins.env`.
+- `bun exact.mjs test web` must pass before an Exact device build. `npm test` and `npx expo lint` in `starters/expo-app` must pass before an Expo device build.
 - Do not print `EXPO_TOKEN`, private keys, webhook URLs, or `FLY_API_TOKEN`.
 
 ## Native modules before the first device build
@@ -81,11 +142,21 @@ The public template keeps `REPLACE_WITH_APPLE_TEAM_ID`, `REPLACE_WITH_ASC_APP_ID
 
 ## AppDrop
 
-Publish the first install link from an EAS machine (`bash scripts/appdrop.sh`), never from a laptop. Login approval links expire within minutes. Later uploads use `--update` so the phone keeps the same link, and `--force` when the build number was used before. Pass any notes flag `npx appdrop@0.7.2 --help` lists. Then store the manage link as `APPDROP_UPDATE_LINK`. `appdrop login` does not transfer the manage key in `~/.appdrop/drops.json`.
+Use AppDrop when Exact's signed internal build does not install, or when they ask for it. It is not the default. Publish the first install link from an EAS machine (`bash scripts/appdrop.sh`), never from a laptop. Login approval links expire within minutes. Later uploads use `--update` so the phone keeps the same link, and `--force` when the build number was used before. Pass any notes flag `npx appdrop@0.7.2 --help` lists. Then store the manage link as `APPDROP_UPDATE_LINK`. `appdrop login` does not transfer the manage key in `~/.appdrop/drops.json`.
+
+## Updates
+
+Expo: from `starters/expo-app`, after the project exists, run `eas update:configure` so the real `updates.url` is written. Do not invent that URL. The starter already sets `"runtimeVersion": { "policy": "appVersion" }` and channels on `development`, `preview`, and `production`. Publish with `npx eas-cli@latest update --channel <channel> --message "<message>" --environment <environment>`. A native change, including a newly registered device, needs a new build. Docs: [EAS Update](https://docs.expo.dev/eas-update/getting-started/).
+
+Exact: `bash scripts/ota-keygen.sh`, then `.eas/workflows/ota.yml` or `scripts/ota-cloud.sh`. Not `eas update`.
+
+## Observe
+
+Expo SDK 58 starter already wraps the root layout with `ObserveRoot` and turns on the Expo Router integration. Exact already has `"launch": ["observe"]`. Put the real EAS project id into Exact's `moduleConfig.observe.projectId` in the private app only. Recipe: [exact.expo.dev/docs/recipes/observe](https://exact.expo.dev/docs/recipes/observe). Dashboard guide: [docs.expo.dev/eas/observe/get-started](https://docs.expo.dev/eas/observe/get-started/).
 
 ## Screenshots before every update
 
-Before `bash scripts/ota-cloud.sh` or `.eas/workflows/ota.yml`, screenshot-check the change at:
+The cloud simulator session above is required. Also check:
 
 - 320 points wide (folded phone, such as a folded Duo)
 - a normal iPhone (about 390 by 844)

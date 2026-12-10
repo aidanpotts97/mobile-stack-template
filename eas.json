@@ -35,6 +35,21 @@
         "resourceClass": "large"
       }
     },
+    "exact-ios-internal": {
+      "distribution": "internal",
+      "autoIncrement": true,
+      "environment": "production",
+      "env": {
+        "EXACT_VERSION": "1.0.0",
+        "EXACT_NON_EXEMPT_ENCRYPTION": "false",
+        "EXACT_UPDATE_GENESIS": "1"
+      },
+      "ios": {
+        "config": "ios-internal.yml",
+        "image": "macos-tahoe-26.6-xcode-27.2",
+        "resourceClass": "large"
+      }
+    },
     "exact-ios-store": {
       "distribution": "store",
       "autoIncrement": true,
