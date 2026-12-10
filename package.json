@@ -1,0 +1,16 @@
+{
+  "name": "example-app",
+  "private": true,
+  "scripts": {
+    "start": "bun exact.mjs web",
+    "build": "bun exact.mjs web-build --out dist",
+    "test": "bun exact.mjs test web",
+    "test:suggest": "bun test suggest.test.ts",
+    "init": "bash scripts/init.sh",
+    "rename": "bash scripts/rename.sh",
+    "appdrop": "bash scripts/appdrop.sh",
+    "ota": "bash scripts/ota-push.sh",
+    "web:export": "bash scripts/eas-web.sh"
+  },
+  "dependencies": {}
+}

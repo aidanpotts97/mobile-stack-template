@@ -1,0 +1,29 @@
+name: Publish an update
+
+# Manual only until the first device build exists and its id is saved as
+# APP_OTA_DEVICE_BUILD. Turning on push publishes every Contract change and
+# spends EAS minutes. Ask before enabling that.
+on:
+  workflow_dispatch: {}
+
+jobs:
+  publish:
+    name: Exact push
+    environment: production
+    runs_on: macos-large
+    image: macos-tahoe-26.6-xcode-27.2
+    steps:
+      - uses: eas/checkout
+      - uses: eas/restore_cache
+        with:
+          key: exact-template-ota-v1
+          path: .build/eas-cache
+      - name: Toolchain and public expo/exact
+        run: APP_EAS_CACHE=1 bash scripts/eas-prepare.sh
+      - name: Publish the device update
+        run: APP_EAS_CACHE=1 bash scripts/ota-cloud.sh
+      - uses: eas/save_cache
+        if: ${{ always() }}
+        with:
+          key: exact-template-ota-v1
+          path: .build/eas-cache

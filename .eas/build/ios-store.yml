@@ -1,0 +1,62 @@
+# Signed App Store .ipa, using EAS-managed iOS credentials.
+# Profile: exact-ios-store.
+# UNPROVEN: a finished EAS build is not the same as Apple accepting the upload.
+# Do not set withoutCredentials on this profile, or buildCredentials is empty.
+# Do not run this until the person on the phone agrees to a TestFlight submit.
+build:
+  name: Exact app (iOS App Store, signed)
+  steps:
+    - eas/checkout
+
+    - eas/restore_cache:
+        name: Restore toolchains
+        inputs:
+          key: exact-template-ios-v1
+          path: .build/eas-cache
+
+    - run:
+        name: Toolchains and public expo/exact
+        command: APP_EAS_CACHE=1 bash scripts/eas-prepare.sh
+
+    - run:
+        name: Metal toolchain
+        command: bash scripts/eas-metal.sh
+
+    - eas/resolve_build_config
+
+    - run:
+        name: Build the signed ipa
+        id: archive
+        outputs: [ipa]
+        command: |
+          set -euo pipefail
+          export EXACT_BUILD_NUMBER="${ eas.job.version.buildNumber }"
+          CI_IOS_CREDENTIALS=$(mktemp)
+          cat > "$CI_IOS_CREDENTIALS" <<'CREDENTIALS'
+          ${ eas.job.secrets.buildCredentials }
+          CREDENTIALS
+          export CI_IOS_CREDENTIALS
+          # shellcheck disable=SC1091
+          source scripts/eas-sign.sh
+          APP_EAS_CACHE=1 bash scripts/eas-ios.sh store
+          ipa=$(find dist -maxdepth 1 -name '*.ipa' | head -1)
+          set-output ipa "$PWD/$ipa"
+
+    - eas/save_cache:
+        name: Save toolchains
+        if: ${ always() }
+        inputs:
+          key: exact-template-ios-v1
+          path: .build/eas-cache
+
+    - eas/upload_artifact:
+        name: Upload the ipa
+        inputs:
+          type: application-archive
+          path: ${ steps.archive.ipa }
+
+    - eas/upload_artifact:
+        name: Upload the update receipt
+        inputs:
+          type: build-artifact
+          path: dist/ota-bake-store.tgz

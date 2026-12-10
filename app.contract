@@ -1,0 +1,90 @@
+// Example App: two tabs, an adaptive frame, and the native pieces the first
+// device build must already contain. Over-the-air updates can change words,
+// layout numbers and TypeScript. They cannot add a native capability that this
+// file did not already use. Linked here before that build:
+//   tabs (routes + tablist), images (symbol + assets/mark.png),
+//   SVG plus a blur and a drop shadow, a sticky bar, a native list.
+// Colours in app.forma. Safe area is left unsaid so each phone supplies its own.
+shape Greeting
+  text: string
+shape Viewport
+  width: number
+  height: number
+shape SlackConfig
+  configured: bool
+
+routes nav
+  tab home "/"
+  tab feedback "/feedback"
+
+component ExampleApp
+  resource greeting = greeting("Example App") as shape Greeting
+  resource viewport = exactViewport() as shape Viewport
+  resource slack = slackConfig() as shape SlackConfig
+  state liked = false
+  state query = ""
+  derive wide = viewport.width >= 900
+  derive landscape = viewport.width > viewport.height and viewport.width < 900
+  derive folded = viewport.width <= 360
+  derive mode = wide ? "unfolded" : landscape ? "landscape" : folded ? "folded" : "phone"
+  action pick(name: string)
+    nav = select(nav, name)
+  action like
+    liked = not liked
+  action search(value: string)
+    query = value
+  view
+    main testId="root" navigationKey=`${top(nav).id}` width="100%" height="100%"
+      display="flex" flex-direction="column"
+      column flex=1 min-height=0 position="relative"
+        for t in nav.tabs key=t.name
+          column role="tabpanel" id=`panel-${t.name}` position="absolute" inset=0
+            for e in t.stack key=e.id
+              column navigationKey=`${e.id}` position="absolute" inset=0
+                display="flex" flex-direction="column"
+                header display="flex" align-items="center" gap=8 padding=(folded ? 8 : 16)
+                  text "Example App" role="heading" aria-level=1 flex=1
+                  button press=like aria-label=(liked ? "Unlike" : "Like") testId="like"
+                    image (liked ? "symbol:heart-fill" : "symbol:heart")
+                if t.name == "home"
+                  row flex=1 min-height=0
+                    scroll id="home-scroll" flex=1 min-width=0 padding=(folded ? 12 : 20) testId="home-scroll"
+                      text "Pinned" position="sticky" top=0 testId="sticky-label"
+                      text greeting.text testId="greeting"
+                      text mode testId="layout-mode"
+                      image "assets/mark.png" width=48 height=48 testId="mark" aria-label="App mark"
+                      svg viewBox="0 0 120 80" width=120 height=48 testId="logo" aria-hidden=true
+                        defs
+                          filter id="soft"
+                            feGaussianBlur stdDeviation=2
+                          filter id="lift"
+                            feDropShadow dx=1 dy=2 stdDeviation=1.5 flood-color="#061018" flood-opacity=0.45
+                        circle cx=28 cy=40 r=16 fill="#4c8dff" filter="url(#soft)"
+                        rect x=56 y=22 width=44 height=36 rx=8 fill="#f4f7fb" filter="url(#lift)"
+                    if wide
+                      column flex=1 min-width=0 padding=20 testId="wide-pane"
+                        text "Wide layout" testId="wide-label"
+                else
+                  column flex=1 min-height=0
+                    scroll flex=1 min-height=0 padding=(folded ? 12 : 20) testId="feedback-scroll"
+                      input type="search" value=query input=search position="sticky" top=0
+                        placeholder="Search notes" aria-label="Search notes" testId="feedback-search" width="100%"
+                      if slack.configured
+                        text "Ready to send" testId="feedback-ready"
+                      else
+                        text "Submissions aren't set up yet" testId="feedback-unavailable"
+                      list appearance="auto" listStyle="inset-grouped" testId="notes"
+                        section
+                          row testId="note-welcome"
+                            text "Welcome"
+                          row testId="note-layout"
+                            text "This list is in the first device build."
+      row role="tablist" testId="tabs"
+        button role="tab" aria-controls="panel-home" aria-selected=(nav.tab == "home") press=pick("home")
+          testId="tab-home" flex=1
+          image "symbol:home"
+          text "Home"
+        button role="tab" aria-controls="panel-feedback" aria-selected=(nav.tab == "feedback") press=pick("feedback")
+          testId="tab-feedback" flex=1
+          image "symbol:bookmark"
+          text "Feedback"

@@ -1,0 +1,7 @@
+{
+  "name": "snapback-fly",
+  "private": true,
+  "dependencies": {
+    "snapback4": "0.4.33"
+  }
+}

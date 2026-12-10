@@ -1,0 +1,24 @@
+name: Secret scan
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Look for committed secrets
+        run: bash scripts/scan-secrets.sh
+      - name: Check shell scripts
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          for script in scripts/*.sh; do
+            bash -n "$script"
+          done
+      - name: Check JSON
+        run: |
+          python3 -c 'import json; json.load(open("eas.json")); json.load(open("app.json")); json.load(open("package.json"))'

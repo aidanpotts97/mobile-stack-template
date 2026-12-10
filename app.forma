@@ -1,0 +1,8 @@
+forma brand
+
+theme
+  AccentColor = #4c8dff  scheme=fixed
+  surface.canvas = #0c0f14  scheme=fixed
+  surface.card = #171c24  scheme=fixed
+  text.primary = #f4f7fb  scheme=fixed
+  text.muted = #9aa6b8  scheme=fixed

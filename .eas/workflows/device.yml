@@ -1,0 +1,15 @@
+name: Device
+
+# Builds the unsigned .ipa that AppDrop re-signs. Manual only.
+# Publish that ipa with scripts/appdrop.sh on this same EAS machine, then
+# save the manage link as the EAS secret APPDROP_UPDATE_LINK.
+on:
+  workflow_dispatch: {}
+
+jobs:
+  device:
+    name: iOS device
+    type: build
+    params:
+      platform: ios
+      profile: exact-ios-device

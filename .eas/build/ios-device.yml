@@ -1,0 +1,48 @@
+# Unsigned arm64 device .ipa. AppDrop re-signs it on each phone.
+# Profile: exact-ios-device.
+build:
+  name: Exact app (iOS device, unsigned)
+  steps:
+    - eas/checkout
+
+    - eas/restore_cache:
+        name: Restore toolchains
+        inputs:
+          key: exact-template-ios-v1
+          path: .build/eas-cache
+
+    - run:
+        name: Toolchains and public expo/exact
+        command: APP_EAS_CACHE=1 bash scripts/eas-prepare.sh
+
+    - run:
+        name: Metal toolchain
+        command: bash scripts/eas-metal.sh
+
+    - run:
+        name: Build the device ipa
+        id: archive
+        outputs: [ipa]
+        command: |
+          APP_EAS_CACHE=1 bash scripts/eas-ios.sh device
+          ipa=$(find dist -maxdepth 1 -name '*.ipa' | head -1)
+          set-output ipa "$PWD/$ipa"
+
+    - eas/save_cache:
+        name: Save toolchains
+        if: ${ always() }
+        inputs:
+          key: exact-template-ios-v1
+          path: .build/eas-cache
+
+    - eas/upload_artifact:
+        name: Upload the ipa
+        inputs:
+          type: application-archive
+          path: ${ steps.archive.ipa }
+
+    - eas/upload_artifact:
+        name: Upload the update receipt
+        inputs:
+          type: build-artifact
+          path: dist/ota-bake-device.tgz
