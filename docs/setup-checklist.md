@@ -1,6 +1,6 @@
 # Setup checklist
 
-The agent asks these **ten questions in this order**, one at a time, and waits for the answer before the next one. A later question can be skipped when an earlier answer makes it irrelevant (no backend means skip the Fly setup; Exact means do not offer Expo Go or EAS Update).
+The agent's first message is the copy-paste block in the README and in AGENTS.md: all 10 choices, each with a recommended default. The person answers in one message. Voice-to-text is fine. Anything they skip uses the recommended default. The agent plays back a one-screen plan, then asks a follow-up only for a sign-up or a token, with one direct link. No backend skips the Fly setup. Exact does not use Expo Go or EAS Update.
 
 **You** means the person on the phone. You tap links and approve sign-ins. You do not install developer tools and you do not run commands.
 
@@ -10,7 +10,7 @@ A **secret** is a password-like value. It never goes in the chat if a secret box
 
 ## 1. What kind of app?
 
-**The agent asks:** "Do you want an Expo app or an Exact app?"
+**Opening choice.** Expo or Exact. Recommended: Expo.
 
 **Expo** is the usual choice for a new app. It is the React Native path, with Expo Router. Internal install, small over-the-air fixes, TestFlight, and the Expo docs all line up. The starter is `starters/expo-app`. The agent runs `bash scripts/init.sh --framework expo`.
 
@@ -22,7 +22,7 @@ A **secret** is a password-like value. It never goes in the chat if a secret box
 
 ## 2. Do you need a backend?
 
-**The agent asks:** "Does this app need a server, or is the phone enough?"
+**Opening choice.** Yes or no. Recommended: no.
 
 A server is for shared data, or for a key the phone must not hold. A form that only posts a note can use Slack instead, and that webhook can be read by anyone who has the app. The default is **no server**.
 
@@ -60,7 +60,7 @@ The agent also connects this to Expo (the app reads the public URL) and to GitHu
 
 ## 4. GitHub
 
-**The agent asks:** "Do you already have a GitHub account?"
+**Opening choice.** Yes or no. Recommended: yes.
 
 **If no:** sign up at [github.com/signup](https://github.com/signup), then turn on two-factor at [github.com/settings/security](https://github.com/settings/security).
 
@@ -78,7 +78,7 @@ A fine-grained token is only if the agent says it still cannot see the repo: [gi
 
 ## 5. Expo
 
-**The agent asks:** "Do you already have an Expo account?"
+**Opening choice.** Yes or no. Recommended: yes.
 
 **If no:** sign up at [expo.dev/signup](https://expo.dev/signup).
 
@@ -95,7 +95,7 @@ A fine-grained token is only if the agent says it still cannot see the repo: [gi
 
 ## 6. Expo Simulators
 
-**The agent asks:** "Do you want me to check each change on a cloud simulator before I hand it to you?"
+**Opening choice.** Yes or no. Recommended: yes.
 
 **Recommendation: yes.** The agent uses Expo Simulators to open the app, take screenshots, and show you a narrow phone, a normal phone, landscape, and a wide layout when the device list has one. This spends Expo minutes and needs a paid Expo plan. Pricing: [expo.dev/pricing](https://expo.dev/pricing). The agent checks `simulator:availability` before it starts a session.
 
@@ -107,7 +107,7 @@ A fine-grained token is only if the agent says it still cannot see the repo: [gi
 
 ## 7. How should the app get onto the iPhone?
 
-**The agent asks you to pick one.** One or two lines each:
+**Opening choice.** Pick one. Recommended: Internal build. One or two lines each:
 
 - **Expo Go** (Expo apps only). A quick look in the Expo Go app. It cannot run Observe or a development client. Not available for Exact.
 - **Internal build** (recommended). The agent sends a link, you tap it on the iPhone to register the phone, then you install from the build's link. No TestFlight. Needs the paid [Apple Developer Program](https://developer.apple.com/programs/enroll/).
@@ -122,7 +122,7 @@ Internal build steps (register, install the profile, Developer Mode, then the bu
 
 ## 8. Updates
 
-**The agent asks:** "Do you want small fixes to reach the phone without a new install?"
+**Opening choice.** Yes or no. Recommended: yes.
 
 **Expo only: EAS Update.** Yes is the usual answer. After the project exists, the agent runs `eas update:configure`, which writes the real update URL. The starter already sets the runtime policy to `appVersion` and channels `development`, `preview`, and `production`. Docs: [Get started with Expo Update](https://docs.expo.dev/eas-update/getting-started/). A native change, or a newly registered phone, still needs a new build.
 
@@ -134,7 +134,7 @@ Internal build steps (register, install the profile, Developer Mode, then the bu
 
 ## 9. Observe
 
-**The agent asks:** "Do you want Expo Observe to measure how the app starts and to record errors?"
+**Opening choice.** Yes or no. Recommended: yes. Expo Observe measures how the app starts and records errors.
 
 **Recommendation: yes** once a real build exists. It works for Expo and for Exact. It does not run in Expo Go.
 
@@ -148,7 +148,7 @@ Internal build steps (register, install the profile, Developer Mode, then the bu
 
 ## 10. Expo Services on your iPhone
 
-**The agent asks you to install it.** This is the phone app for watching builds, updates, and how the app is performing.
+**Opening choice.** Install it? Recommended: yes. This is the phone app for watching builds, updates, and how the app is performing.
 
 **Open this page.** [Expo Services on the App Store](https://apps.apple.com/us/app/expo-services/id6822373026)
 
@@ -500,15 +500,15 @@ You will tap a few approvals. You will not run the commands.
 
 ### A1. Read this checklist first
 
-**What it is.** The agent follows this file one item at a time.
+**What it is.** The agent sends the opening block, reads the reply, fills defaults, and plays back the plan.
 
-**Why.** So nothing is guessed and you are not asked to do ten things at once.
+**Why.** You answer once. Later messages are only the sign-ups and tokens that plan needs.
 
-**Open this page.** This file.
+**Open this page.** This file, for the link behind each follow-up.
 
 **Save it as.** Nothing.
 
-**Check.** The agent tells you which single item is next, with its link.
+**Check.** You see one summary of all 10 choices before any setup starts.
 
 ### A2. Tools on the cloud computer
 

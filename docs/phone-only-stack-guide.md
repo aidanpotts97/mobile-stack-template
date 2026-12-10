@@ -4,7 +4,7 @@ December 2026. This is the original setup guide, updated with what worked while 
 
 The person on the phone is not a developer. They type requests and tap links. The agent runs every tool on a cloud computer. Nothing in this stack needs a Mac on a desk. Builds, signing, and updates run on Expo's cloud. An optional server runs on Fly.
 
-The agent starts with the ten questions at the top of [setup-checklist.md](setup-checklist.md), one at a time. Then it follows Part B below.
+The agent's first message is the opening block in [setup-checklist.md](setup-checklist.md) and AGENTS.md: all 10 choices, answered in one go, then a one-screen plan. Then it follows Part B below.
 
 When a step says **Confirm**, the agent stops and asks. The agent does not guess.
 

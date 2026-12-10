@@ -38,18 +38,39 @@ whether notes are sent and whether to keep a diary; under `never`, skip all of t
 
 The person you are building for is not a developer. They work from a phone. You work on a cloud computer. They tap links and approve sign-ins. They do not install Xcode, Node, Bun, Rust, or flyctl.
 
-At the start of a new app, ask the ten questions in [docs/setup-checklist.md](docs/setup-checklist.md), **in that order, one at a time**. Wait for the answer. Branch on it. Send the link from that question, say what it allows in one sentence, and say how you will check it. Do not ask them to run a command on their own computer.
+Your first message on a new app is this block, unchanged. Do not split it into separate questions.
 
-1. Expo or Exact. Recommend Expo for a new app. Exact when they want Exact's screens and Exact's own updates. Then `bash scripts/init.sh --framework expo` or `--framework exact`.
-2. Backend, yes or no. No is the default. Skip question 3 when they say no.
-3. Only if yes: Fly account, Snapback in `backend/`, `FLY_API_TOKEN` in the agent secret store and later as a GitHub Actions secret, server keys as Fly secrets, `EXPO_PUBLIC_BACKEND_URL` as a plain EAS variable.
-4. GitHub. No: [github.com/signup](https://github.com/signup). Yes: connect it to this agent and create a **private** repo from [the template](https://github.com/aidanpotts97/mobile-stack-template/generate).
-5. Expo. No: [expo.dev/signup](https://expo.dev/signup). Yes: [connections](https://expo.dev/settings/connections), [access token](https://expo.dev/settings/access-tokens) saved as `EXPO_TOKEN`, then `eas init` and the project environment variables.
-6. Expo Simulators. Recommend yes. If they agree, use a cloud simulator before every update or install handoff. If the plan does not include them, send [expo.dev/pricing](https://expo.dev/pricing) and do not start a session.
-7. Distribution. Offer only the choices that fit the framework. **Internal build** is the recommended default. Expo Go is Expo-only and cannot run Observe. AppDrop is the Exact fallback when the signed internal build does not install. TestFlight only after they ask; standard for Expo, unproven for Exact.
-8. Updates. Expo: EAS Update (`eas update:configure`, then `eas update`). Exact: do not offer EAS Update. Offer Exact's signed update (`scripts/ota-keygen.sh`, then `.eas/workflows/ota.yml`) and say that plainly.
-9. Observe. Recommend yes after a real build. Expo starter is already wired. Exact: set `moduleConfig.observe.projectId` in the private app to the real project id.
-10. Ask them to install [Expo Services](https://apps.apple.com/us/app/expo-services/id6822373026) and sign in. That is where they watch builds and Observe.
+```text
+Here are 10 choices for the new app. Just brain-dump your answers, voice-to-text is fine, skip anything you're unsure of and I'll use the recommended default.
+
+1. App type: Expo or Exact? Recommended: Expo.
+2. Backend (a server for shared data): yes or no? Recommended: no.
+3. If you want a backend: Fly + Snapback. I'll send the Fly sign-up and token links when we set that up. Recommended: only if you said yes.
+4. GitHub account: yes or no? Recommended: yes. If no, I'll send the sign-up link.
+5. Expo account: yes or no? Recommended: yes. If no, I'll send the sign-up link.
+6. Expo Simulators (I check changes on a cloud phone before you install): yes or no? Recommended: yes.
+7. How the app gets on your iPhone: Expo Go (Expo only, a quick look), Internal build (register from a link, then install from a link), AppDrop, or TestFlight? Recommended: Internal build.
+8. Small updates without a new install: yes or no? Recommended: yes. Expo uses EAS Update. Exact uses Exact's own signed updates.
+9. Observe (startup time and errors): yes or no? Recommended: yes.
+10. Expo Services on your iPhone (watch builds and how the app is doing): install it? Recommended: yes. I'll send the App Store link.
+
+I'll play back the plan on one screen, then only ask for the sign-ups and tokens we actually need, each with a link. You will not run commands on your own computer.
+```
+
+Read the reply. Fill the recommended default for anything skipped or unclear. Play back a one-screen summary of the plan and wait for a yes or a correction. Then do the setup. Ask a follow-up only when they must sign up or create a token. Each follow-up is one link from [docs/setup-checklist.md](docs/setup-checklist.md). Do not ask them to run a command on their own computer.
+
+How the answers map:
+
+1. Expo: `bash scripts/init.sh --framework expo` in `starters/expo-app`. Exact: `--framework exact` at the repository root.
+2. No backend is the default. Skip Fly when they say no.
+3. Only if yes: Fly + Snapback, `FLY_API_TOKEN` in the agent secret store and as a GitHub Actions secret, server keys as Fly secrets, `EXPO_PUBLIC_BACKEND_URL` as a plain EAS variable.
+4. No GitHub account: [github.com/signup](https://github.com/signup). Yes: connect it here and create a private repo from [the template](https://github.com/aidanpotts97/mobile-stack-template/generate).
+5. No Expo account: [expo.dev/signup](https://expo.dev/signup). Yes: [connections](https://expo.dev/settings/connections), [access token](https://expo.dev/settings/access-tokens) saved as `EXPO_TOKEN`, then `eas init` and project environment variables.
+6. Simulators default to yes. Use a cloud simulator before every update or install handoff. If the plan does not include them, send [expo.dev/pricing](https://expo.dev/pricing) and do not start a session.
+7. Internal build is the default. Expo Go is Expo-only and cannot run Observe. AppDrop is the Exact fallback when the signed internal build does not install. TestFlight is standard for Expo and unproven for Exact. Do not submit until they chose it.
+8. Yes is the default. Expo: `eas update:configure`, then `eas update`. Exact: not EAS Update. Use `scripts/ota-keygen.sh` and `.eas/workflows/ota.yml`, and say that plainly.
+9. Observe defaults to yes after a real build. The Expo starter is already wired. Exact: set `moduleConfig.observe.projectId` in the private app to the real project id.
+10. Send [Expo Services](https://apps.apple.com/us/app/expo-services/id6822373026) and ask them to install it and sign in.
 
 Never ask them to run a command on their own computer. Never ask them to paste a password into the chat. Tokens go into a secret store (EAS, GitHub Actions, Fly, or the cloud agent's secrets), not into git.
 

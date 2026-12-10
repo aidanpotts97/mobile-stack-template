@@ -4,20 +4,24 @@ A public template for a new iPhone app that is built entirely from a phone. A cl
 
 ## Start here
 
-The agent asks these questions **one at a time**, in this order, and branches on the answer. The full links and secret names are in [docs/setup-checklist.md](docs/setup-checklist.md).
+The agent's first message is this block. Answer it in one go. Links and secret names for the setup that follows are in [docs/setup-checklist.md](docs/setup-checklist.md).
 
-1. **Expo or Exact?** Expo (React Native, in `starters/expo-app`) is the usual choice. Exact (the repository root) is for Exact's screens and Exact's own updates.
-2. **Do you need a backend?** No is the default.
-3. **If yes:** create a [Fly](https://fly.io/app/sign-up) account to host Snapback, then connect the agent, Expo, GitHub, and Fly. Token page: [fly.io/user/personal_access_tokens](https://fly.io/user/personal_access_tokens). Save `FLY_API_TOKEN`.
-4. **GitHub?** No: [sign up](https://github.com/signup). Yes: connect it to the agent and make a [private copy of this template](https://github.com/aidanpotts97/mobile-stack-template/generate).
-5. **Expo?** No: [sign up](https://expo.dev/signup). Yes: [connect GitHub](https://expo.dev/settings/connections), create an [access token](https://expo.dev/settings/access-tokens) (`EXPO_TOKEN`), then the agent creates the project and environment variables.
-6. **Expo Simulators?** Recommended yes. The agent uses them to check changes before you install. Paid plans: [expo.dev/pricing](https://expo.dev/pricing).
-7. **How should the app reach your iPhone?** Expo Go (Expo only, a quick look). **Internal build** (recommended: register from a link, install from a link). AppDrop. TestFlight (standard for Expo, unproven for Exact).
-8. **Updates?** EAS Update is Expo only. Exact uses Exact's own signed updates. The agent says which one applies.
-9. **Observe?** Recommended after a real build, for both frameworks.
-10. **Install Expo Services** and sign in: [App Store](https://apps.apple.com/us/app/expo-services/id6822373026). That is where you watch builds and how the app is performing.
+```text
+Here are 10 choices for the new app. Just brain-dump your answers, voice-to-text is fine, skip anything you're unsure of and I'll use the recommended default.
 
-Tell the agent: "Ask me the ten questions in docs/setup-checklist.md, one at a time. Do not ask me to run anything on my own computer."
+1. App type: Expo or Exact? Recommended: Expo.
+2. Backend (a server for shared data): yes or no? Recommended: no.
+3. If you want a backend: Fly + Snapback. I'll send the Fly sign-up and token links when we set that up. Recommended: only if you said yes.
+4. GitHub account: yes or no? Recommended: yes. If no, I'll send the sign-up link.
+5. Expo account: yes or no? Recommended: yes. If no, I'll send the sign-up link.
+6. Expo Simulators (I check changes on a cloud phone before you install): yes or no? Recommended: yes.
+7. How the app gets on your iPhone: Expo Go (Expo only, a quick look), Internal build (register from a link, then install from a link), AppDrop, or TestFlight? Recommended: Internal build.
+8. Small updates without a new install: yes or no? Recommended: yes. Expo uses EAS Update. Exact uses Exact's own signed updates.
+9. Observe (startup time and errors): yes or no? Recommended: yes.
+10. Expo Services on your iPhone (watch builds and how the app is doing): install it? Recommended: yes. I'll send the App Store link.
+
+I'll play back the plan on one screen, then only ask for the sign-ups and tokens we actually need, each with a link. You will not run commands on your own computer.
+```
 
 The long version is [docs/phone-only-stack-guide.md](docs/phone-only-stack-guide.md). Agent rules are in [AGENTS.md](AGENTS.md).
 
