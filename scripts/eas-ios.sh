@@ -58,17 +58,17 @@ PY
     test -f "$APP_ROOT/dist/$PRODUCT.ipa"
     echo "device ipa: $APP_ROOT/dist/$PRODUCT.ipa (unsigned; AppDrop re-signs it)"
     ;;
-  store)
+  store|internal)
     if [ -z "${EXACT_IDENTITY:-}" ] || [ -z "${EXACT_PROFILE:-}" ]; then
-      echo "store build needs EXACT_IDENTITY and EXACT_PROFILE. Source scripts/eas-sign.sh in the same step first." >&2
+      echo "$MODE build needs EXACT_IDENTITY and EXACT_PROFILE. Source scripts/eas-sign.sh in the same step first." >&2
       exit 1
     fi
     # No --unsigned. Exact signs with the identity and profile eas-sign.sh exported.
-    # This path is unproven until App Store Connect accepts an upload.
+    # Store upload and ad hoc internal install are both unproven for Exact.
     bun exact.mjs ios --device --release --archive "$APP_ROOT/dist/$PRODUCT.ipa" --json \
-      > "$APP_ROOT/dist/ios-store.json"
+      > "$APP_ROOT/dist/ios-$MODE.json"
     test -f "$APP_ROOT/dist/$PRODUCT.ipa"
-    echo "store ipa: $APP_ROOT/dist/$PRODUCT.ipa"
+    echo "$MODE ipa: $APP_ROOT/dist/$PRODUCT.ipa"
     ;;
   *)
     echo "unknown mode $MODE" >&2

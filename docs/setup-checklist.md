@@ -1,14 +1,222 @@
 # Setup checklist
 
-Do this list from top to bottom when a new app starts. Each item says what it is, why it exists, the page to open, the name to save it under, and how to tell it worked.
+The agent asks these **ten questions in this order**, one at a time, and waits for the answer before the next one. A later question can be skipped when an earlier answer makes it irrelevant (no backend means skip the Fly setup; Exact means do not offer Expo Go or EAS Update).
 
 **You** means the person on the phone. You tap links and approve sign-ins. You do not install developer tools and you do not run commands.
 
 **The agent** means the cloud coding agent (Cursor or Grok Build cloud agents, or Claude Code). It runs every command on its own cloud computer.
 
-A **secret** is a password-like value. It never goes in the chat if a secret box exists, and it never goes in the git repository. An **environment variable** is a named slot a service reads at run time.
+A **secret** is a password-like value. It never goes in the chat if a secret box exists, and it never goes in git. An **environment variable** is a named slot a service reads at run time.
 
-The agent asks for **one item at a time** and waits. Optional items are marked. Items the agent creates itself are marked so you do not have to.
+## 1. What kind of app?
+
+**The agent asks:** "Do you want an Expo app or an Exact app?"
+
+**Expo** is the usual choice for a new app. It is the React Native path, with Expo Router. Internal install, small over-the-air fixes, TestFlight, and the Expo docs all line up. The starter is `starters/expo-app`. The agent runs `bash scripts/init.sh --framework expo`.
+
+**Exact** is the other starter, at the repository root. Pick it when you want Exact's screens and Exact's own signed updates. The agent runs `bash scripts/init.sh --framework exact`. The signed internal iPhone build for Exact is written and **not yet proven**. If it does not install, the agent uses AppDrop.
+
+**Save it as.** Nothing. The choice is the framework, not a secret.
+
+**Check.** The agent tells you which folder it is working in, and the tests for that starter pass.
+
+## 2. Do you need a backend?
+
+**The agent asks:** "Does this app need a server, or is the phone enough?"
+
+A server is for shared data, or for a key the phone must not hold. A form that only posts a note can use Slack instead, and that webhook can be read by anyone who has the app. The default is **no server**.
+
+**If no:** the agent skips question 3. Fly stays off.
+
+**Save it as.** Nothing yet.
+
+**Check.** The agent says "no backend" or moves to question 3.
+
+## 3. Backend: Fly and Snapback (only if you said yes)
+
+**What it is.** Snapback is the server. Fly is the host that keeps it running.
+
+**Why.** Shared data stays off the phone.
+
+**You open:**
+
+- Sign up: [fly.io/app/sign-up](https://fly.io/app/sign-up)
+- Pricing, before you agree to a machine: [fly.io/pricing](https://fly.io/pricing)
+- A deploy token: [fly.io/user/personal_access_tokens](https://fly.io/user/personal_access_tokens)
+
+The token line begins with FlyV1. Copy the whole line into the agent's secret box, not into git.
+
+**Save it as.**
+
+| Name | Where |
+|---|---|
+| `FLY_API_TOKEN` | Cloud agent secret. Also a GitHub Actions secret once the private repo exists (`https://github.com/YOUR-NAME/YOUR-REPO/settings/secrets/actions`) |
+| Database URLs and other server keys | Fly secrets, set by the agent (`fly secrets set`). Not in the app |
+| `EXPO_PUBLIC_BACKEND_URL` | EAS environment variable, plain text, after the server has a public address. Not a secret |
+
+The agent also connects this to Expo (the app reads the public URL) and to GitHub (the optional **Fly backend** workflow deploys when you start it by hand). Details: [backend/README.md](../backend/README.md).
+
+**Check.** `https://YOUR-APP-NAME.fly.dev/auth/config` answers. The agent does not read the token back to you.
+
+## 4. GitHub
+
+**The agent asks:** "Do you already have a GitHub account?"
+
+**If no:** sign up at [github.com/signup](https://github.com/signup), then turn on two-factor at [github.com/settings/security](https://github.com/settings/security).
+
+**If yes:** connect GitHub to the coding agent, then make a **private** copy of this template.
+
+- Cursor / Grok Build: [cursor.com/dashboard](https://cursor.com/dashboard) to connect GitHub, then [cursor.com/agents](https://cursor.com/agents) to open the private repo.
+- Claude Code: [claude.ai/code](https://claude.ai/code), and connect GitHub in that product's settings.
+- New private repo: [Use this template](https://github.com/aidanpotts97/mobile-stack-template/generate). Choose Private.
+
+A fine-grained token is only if the agent says it still cannot see the repo: [github.com/settings/personal-access-tokens/new](https://github.com/settings/personal-access-tokens/new). Store it as a cloud agent secret. Do not commit it.
+
+**Save it as.** Nothing, unless that extra token was required.
+
+**Check.** The agent can open the private repository.
+
+## 5. Expo
+
+**The agent asks:** "Do you already have an Expo account?"
+
+**If no:** sign up at [expo.dev/signup](https://expo.dev/signup).
+
+**If yes, or after you sign up:**
+
+1. Connect GitHub to Expo: [expo.dev/settings/connections](https://expo.dev/settings/connections).
+2. Create an access token: [expo.dev/settings/access-tokens](https://expo.dev/settings/access-tokens). You see it once.
+3. The agent creates the project (`eas init`) and links the private repo. Project home: `https://expo.dev/accounts/YOUR-ACCOUNT/projects/YOUR-SLUG`. Docs: [Build from GitHub](https://docs.expo.dev/build/building-from-github).
+4. Environment variables (names only, values in Expo): [manage environment variables](https://docs.expo.dev/eas/environment-variables/manage/). Dashboard: Project settings → Environment variables.
+
+**Save it as.** `EXPO_TOKEN` in the cloud agent secret store. The project id can live in the private app config. It is not a password. Do not copy it into this public template.
+
+**Check.** The agent tells you the Expo account name from `eas whoami` and does not read the token back.
+
+## 6. Expo Simulators
+
+**The agent asks:** "Do you want me to check each change on a cloud simulator before I hand it to you?"
+
+**Recommendation: yes.** The agent uses Expo Simulators to open the app, take screenshots, and show you a narrow phone, a normal phone, landscape, and a wide layout when the device list has one. This spends Expo minutes and needs a paid Expo plan. Pricing: [expo.dev/pricing](https://expo.dev/pricing). The agent checks `simulator:availability` before it starts a session.
+
+**If no:** the agent still will not ask you to run a simulator on your own computer. It will say it is skipping the pictures.
+
+**Save it as.** Nothing. `.env.eas-simulator` is a session token and stays out of git.
+
+**Check.** When you said yes, pictures arrive in the chat before an install or an update.
+
+## 7. How should the app get onto the iPhone?
+
+**The agent asks you to pick one.** One or two lines each:
+
+- **Expo Go** (Expo apps only). A quick look in the Expo Go app. It cannot run Observe or a development client. Not available for Exact.
+- **Internal build** (recommended). The agent sends a link, you tap it on the iPhone to register the phone, then you install from the build's link. No TestFlight. Needs the paid [Apple Developer Program](https://developer.apple.com/programs/enroll/).
+- **AppDrop.** One share link. The proven fallback when a signed Exact build does not install. A free Apple ID install lasts about 7 days; a paid account about a year. [appdrop.app](https://appdrop.app).
+- **TestFlight.** Apple's tester app. Standard for an Expo app after you say yes. **Unproven for Exact.** You install from the TestFlight app, not from the build page.
+
+Internal build steps (register, install the profile, Developer Mode, then the build link) are under [Register and install](#register-and-install) below. A phone you register later needs a **new build**.
+
+**Save it as.** For internal builds and TestFlight, a team App Store Connect API key if Expo does not already hold one. Page: [appstoreconnect.apple.com/access/integrations/api](https://appstoreconnect.apple.com/access/integrations/api). Secrets: `EXPO_ASC_API_KEY_PATH` (the `.p8` file), `EXPO_ASC_KEY_ID`, `EXPO_ASC_ISSUER_ID`. For AppDrop, the agent stores `APPDROP_UPDATE_LINK` after the first cloud publish. Never commit these.
+
+**Check.** The app opens on the iPhone by the route you picked.
+
+## 8. Updates
+
+**The agent asks:** "Do you want small fixes to reach the phone without a new install?"
+
+**Expo only: EAS Update.** Yes is the usual answer. After the project exists, the agent runs `eas update:configure`, which writes the real update URL. The starter already sets the runtime policy to `appVersion` and channels `development`, `preview`, and `production`. Docs: [Get started with Expo Update](https://docs.expo.dev/eas-update/getting-started/). A native change, or a newly registered phone, still needs a new build.
+
+**Exact:** EAS Update does not apply. The agent offers Exact's own signed update instead (`scripts/ota-keygen.sh`, then `.eas/workflows/ota.yml`). You do not make that key.
+
+**Save it as.** Exact only: `EXACT_UPDATE_PRIVATE_KEY` (EAS file secret) and `EXACT_UPDATE_PUBLIC_KEY` (EAS, sensitive), plus plain text `APP_OTA_DEVICE_BUILD` after the first device build.
+
+**Check.** You close and reopen the app and see the new copy. The agent does not print the private key.
+
+## 9. Observe
+
+**The agent asks:** "Do you want Expo Observe to measure how the app starts and to record errors?"
+
+**Recommendation: yes** once a real build exists. It works for Expo and for Exact. It does not run in Expo Go.
+
+**Expo:** already wired in `starters/expo-app`. Dashboard: `https://expo.dev/accounts/YOUR-ACCOUNT/projects/YOUR-SLUG/observe`. Guide: [Set up Expo Observe](https://docs.expo.dev/eas/observe/get-started/).
+
+**Exact:** built in. After `eas init`, the agent replaces `REPLACE_WITH_EAS_PROJECT_ID` in the private `app.json`. Recipe: [Measure an app with Expo Observe](https://exact.expo.dev/docs/recipes/observe).
+
+**Save it as.** The Exact project id in the private app only. No separate Observe password.
+
+**Check.** After a release build has been opened, `observe:metrics-summary` shows a row, or the Observe tab in the dashboard shows data.
+
+## 10. Expo Services on your iPhone
+
+**The agent asks you to install it.** This is the phone app for watching builds, updates, and how the app is performing.
+
+**Open this page.** [Expo Services on the App Store](https://apps.apple.com/us/app/expo-services/id6822373026)
+
+Sign in with the Expo account from question 5. What it shows, from [Expo's announcement](https://expo.dev/changelog/expo-services-app): Workflows, Builds, Updates, and Submissions; install or cancel a build; start a cloud simulator from a build on iPhone; an Overview of Observe when Observe is on.
+
+**Save it as.** Nothing.
+
+**Check.** The app shows your Expo account. After the first build, that build is in the Builds list.
+
+---
+
+The rest of this file is the detail for those answers: Apple setup, the internal-install taps, AppDrop, and the agent's commands. The agent uses it when a question above needs those steps. It does not ask these as a second list up front.
+
+## Register and install
+
+This is the default when question 7 is an internal build. It does not use TestFlight. It needs the paid [Apple Developer Program](https://developer.apple.com/programs/enroll/). A free Apple ID is not enough for this route.
+
+The agent sends a link. You tap it on the iPhone. The agent then starts the build. You install from the build's link.
+
+### P1. Register the iPhone
+
+**What it is.** Apple's list of phones allowed to install a test app directly.
+
+**Why.** An internal build only installs on phones that were on that list when the build was made. A phone you register later needs a new build.
+
+**What you do.**
+
+1. Wait for the agent to send a link. Open it in **Safari on the iPhone**. Do not open it on a computer.
+2. On that page, download the configuration profile.
+3. Open Settings. If you see **Profile Downloaded**, tap it. Otherwise open **Settings → General → VPN & Device Management**, tap the profile, and tap **Install**. Enter the phone passcode if asked.
+4. Turn on Developer Mode: **Settings → Privacy & Security → Developer Mode**. The phone restarts. After it comes back, confirm that you want Developer Mode. Apple's page: [Enabling Developer Mode](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device).
+5. Tell the agent the registration page finished.
+
+The agent creates that link with `bash scripts/register-device.sh` (`eas device:create`). Docs: [Internal distribution](https://docs.expo.dev/build/internal-distribution/) and [the tutorial](https://docs.expo.dev/tutorial/eas/internal-distribution-builds/).
+
+**Save it as.** Nothing. Expo stores the device. You do not copy a UDID into the chat unless the page fails and the agent asks.
+
+**Check.** The agent says your iPhone is in `eas device:list`.
+
+On a **new or just-renewed** Apple Developer membership, Apple can take [up to 24–72 hours](https://developer.apple.com/help/account/reference/device-registration-updates/) before a brand-new device can go into a build. If the first build fails right after you register, wait and let the agent build again.
+
+### P2. Install from the build link
+
+**What it is.** A cloud build signed for your phone. You install it from the build's page. No TestFlight app.
+
+**Why.** This is the everyday way to get the app on the phone.
+
+**What the agent runs**, after P1, and again after any later registration:
+
+- Expo, the build you open and use: `bash scripts/internal-build.sh --framework expo --profile preview`
+- Expo, while the agent is still changing native code: `--profile development` (this one includes the dev client and is not the everyday install)
+- Exact: `bash scripts/internal-build.sh --framework exact` (profile `exact-ios-internal`)
+
+A non-interactive build passes `--refresh-ad-hoc-provisioning-profile` so the new phone is included. That needs a **team** App Store Connect API key, not an individual key. See question 7. Docs: [refresh the device list](https://docs.expo.dev/build/internal-distribution/#automation-on-ci-optional).
+
+**What you do.** When the agent sends the build page link, open it on the iPhone and tap **Install**.
+
+**Check.** The app icon is on the home screen and it opens. You do not need a computer, and you do not need the agent to be serving a dev server for a **preview** build.
+
+**Exact, if that install fails.** The signed internal build is configured and unproven. The agent tells you, then uses AppDrop (items 11 and 12). Do not keep retrying a failing Exact internal build without saying so.
+
+### How the three install routes compare
+
+| Route | What you need | How long | Best for |
+|---|---|---|---|
+| Internal distribution (default) | Paid Apple Developer account, the registration link, then the build link | A few taps, then a cloud build. A brand-new membership can add 24–72 hours the first time a device is registered | Getting the app on your iPhone without TestFlight |
+| TestFlight | The same paid account, plus you say yes. Install the TestFlight app | Apple's processing after the upload, often 10–15 minutes once the upload is accepted. Exact's upload is unproven | Testers and the App Store path. Standard for an Expo app |
+| AppDrop | An Apple ID. A paid account makes the install last about a year; a free one about 7 days | The cloud build, then one link | Exact, when the signed internal build does not install. Also a share link that stays the same |
 
 ---
 
@@ -136,17 +344,17 @@ A GitHub fine-grained token is only needed when the agent says it cannot see the
 
 ### 9. Expo Services on your iPhone
 
-**What it is.** Expo's app for watching builds, updates, submissions, and workflows, and for opening a cloud simulator.
+**What it is.** The iPhone app named **Expo Services**, made by 650 Industries (Expo). It is not a different product with a similar name.
 
-**Why.** You can see progress without a computer.
+**Why.** You watch builds, updates, submissions, and workflows, install a finished internal build, and open a cloud simulator, without a computer.
 
 **Open this page.** [Expo Services on the App Store](https://apps.apple.com/us/app/expo-services/id6822373026)
 
-Sign in with the Expo account from step 5. You can turn on notifications in the app's settings.
+Sign in with the Expo account from step 5. What it can do, from [Expo's announcement](https://expo.dev/changelog/expo-services-app): lists for Workflows, Builds, Updates, and Submissions; open a run to see jobs and logs; install or cancel a build; start an Expo Simulator session from a build (on the iPhone app); an Overview of Expo Observe (startup time, active users) when Observe is on. Turn on notifications in the app's Settings if you want a ping when a run finishes.
 
 **Save it as.** Nothing.
 
-**Check.** The app shows your Expo account. After the first build exists, that build is listed.
+**Check.** The app shows your Expo account. After the first build exists, that build is in the Builds list.
 
 ### 10. The app's name and bundle id
 
@@ -160,11 +368,13 @@ Sign in with the Expo account from step 5. You can turn on notifications in the 
 
 **Check.** The agent shows you the new name and id from `app.json` and the web test still passes.
 
-### 11. AppDrop sign-in, when the agent sends a link
+### 11. AppDrop sign-in, only if internal install is not the route
+
+Use this when the app is Exact and the signed internal build did not install, or when you asked for an AppDrop link. Skip it when P2 already installed the app.
 
 **What it is.** A one-time approval that lets the cloud computer publish installs to your AppDrop account. It lasts about a year and can only add and manage apps.
 
-**Why.** That is how the phone installs the app without TestFlight.
+**Why.** AppDrop re-signs an unsigned build for each phone. It does not need the device-registration profile from P1.
 
 **Open this page.** The link the agent sends. It expires within a few minutes. If it expires, ask for a new one. The product home is [appdrop.app](https://appdrop.app).
 
@@ -172,11 +382,9 @@ Sign in with the Expo account from step 5. You can turn on notifications in the 
 
 **Check.** The agent says the cloud computer is logged in. You have not typed your Apple password into the chat.
 
-### 12. First install on the iPhone
+### 12. AppDrop install, only if you are on that route
 
-**What it is.** One-time setup so the phone can install the app from a link.
-
-**Why.** After this, later builds update from the same link.
+**What it is.** One-time setup so the phone can install from an AppDrop link, then later builds update that same link.
 
 **Open this page.** The install link the agent sends (it starts with `https://appdrop.app/d/`).
 
@@ -186,22 +394,44 @@ iOS runs one VPN at a time. The AppDrop VPN cannot run beside another VPN such a
 
 **Save it as.** Nothing.
 
-**Check.** The app opens on your phone. A free Apple ID install stops opening after about 7 days. A paid Developer account lasts about a year. Expiry dates show in your AppDrop library.
+**Check.** The app opens on your phone. A free Apple ID install stops opening after about 7 days. A paid Developer account lasts about a year.
 
-### 13. TestFlight only, and only when you say yes
+### 13. App Store Connect API key
 
-**What it is.** Apple's tester install. It is **not proven** for this Exact setup yet. Skip it until you want it and you accept that it may fail.
+**What it is.** A key Apple gives your team so Expo can register phones and upload builds without your Apple password each time.
 
-**Why.** It is the path to the App Store. AppDrop is the path that is already used for day-to-day installs.
+**Why.** The internal build (P2) needs a **team** key to refresh the device list. TestFlight uses the same kind of key. An individual key cannot update provisioning profiles.
+
+**Open this page.** [appstoreconnect.apple.com/access/integrations/api](https://appstoreconnect.apple.com/access/integrations/api)
+
+Only an Account Holder or Admin can make a team key. Download the `.p8` file once. Apple will not show it again.
+
+The agent can also run `eas credentials` and have you sign in on Apple's page once. Expo then keeps the key. Prefer that when it works. Do not paste the Apple password into the chat.
+
+**Save it as.** If you download the file yourself, the agent stores it as EAS secrets, not in git:
+
+- `EXPO_ASC_API_KEY_PATH` — the `.p8` file, EAS file secret
+- `EXPO_ASC_KEY_ID` — the key id on that page
+- `EXPO_ASC_ISSUER_ID` — the issuer id on that page
+
+Those names are the ones Expo's CI docs use: [provide an App Store Connect API token](https://docs.expo.dev/build/building-on-ci/#optional-provide-an-asc-api-token-for-your-apple-team). If Expo already stored the key during `eas credentials`, you do not also commit the file.
+
+**Check.** The agent says a team key is stored and does not show the `.p8` text.
+
+### 14. TestFlight, only when you say yes
+
+**What it is.** Apple's tester app. You install the build from the TestFlight app, not from the build page.
+
+**Why.** This is the path toward the App Store. For an **Expo** app it is the standard submit path (`eas build --profile production` then `eas submit`). For an **Exact** app the upload is still **unproven**.
 
 **Open these pages when the agent asks:**
 
-- Sign in on the Apple page the agent opens. Do not give the agent your Apple password. Expo then keeps an App Store Connect API key. The key page, if you must open it yourself, is [appstoreconnect.apple.com/access/integrations/api](https://appstoreconnect.apple.com/access/integrations/api). Only an Account Holder or Admin can make a team key.
+- Install TestFlight from the App Store if it is not already there.
 - If the agent cannot create the app record: [appstoreconnect.apple.com/apps](https://appstoreconnect.apple.com/apps). Create the app with the bundle id from step 10. The Apple ID **number** on App Information is `ascAppId`. That number is not a password. Send it to the agent.
 
-**Save it as.** Expo stores the API key. The agent writes `ascAppId` and the team id into the private app's `eas.json` only. Never into this public template.
+**Save it as.** The agent writes `ascAppId` and the team id into the private app's `eas.json` only. Never into this public template.
 
-**Check.** You can see the app in App Store Connect. Do not expect TestFlight to be green until a real upload has succeeded once.
+**Check.** For an Expo app, the build shows in TestFlight after Apple finishes processing (often 10 to 15 minutes after a successful upload). For Exact, do not treat a finished EAS build as success until App Store Connect has accepted it.
 
 ---
 
@@ -316,57 +546,69 @@ You will tap a few approvals. You will not run the commands.
 
 **Check.** The project page opens and names the GitHub repository.
 
-### A5. Update signing key — the agent generates this
+### A5. Small updates
 
-**What it is.** A key that proves an over-the-air update really came from this app. Over-the-air means a small code fix that reaches the phone without a new install.
+**What it is.** A code fix that reaches an install you already have, without a new App Store review.
 
-**Why.** The phone rejects unsigned updates. You do not create this key. The agent runs `bash scripts/ota-keygen.sh` on the cloud computer.
+**Why.** Native changes still need a new build. JavaScript and design changes can go out as an update. A new phone registered for internal distribution still needs a **new build**, not only an update.
 
-**Open this page.** You do not open a page. The agent uploads it on the project environment variables page. Docs: [environment variables](https://docs.expo.dev/eas/environment-variables/manage/). Dashboard path: Project settings → Environment variables.
+**Expo.** After `eas init`, the agent runs `eas update:configure` from `starters/expo-app`. That writes the real update URL. The starter already sets `runtimeVersion` to the `appVersion` policy and channels `development`, `preview`, and `production`. Publish with `npx eas-cli@latest update --channel preview --message "<what changed>" --environment preview`. Docs: [Get started with Expo Update](https://docs.expo.dev/eas-update/getting-started/).
 
-**Save it as.**
+**Exact.** The agent generates the key. You do not. `bash scripts/ota-keygen.sh`, then:
 
 - `EXACT_UPDATE_PRIVATE_KEY` — EAS production, visibility **secret**, type **file**
 - `EXACT_UPDATE_PUBLIC_KEY` — EAS production, visibility **sensitive**
 
-**Check.** The agent lists those two names with `eas env:list` and does not print the private key. The public key is in the next device build.
+After the first Exact device or internal build, save its id as plain text `APP_OTA_DEVICE_BUILD`. Replace `REPLACE_WITH_EAS_PROJECT_ID` in the private app's `app.json` `moduleConfig.observe.projectId` with the real project id. Do not put that id in this public template.
 
-### A6. First phone build and the AppDrop link — from the cloud, not a laptop
+**Check.** Expo: the preview install shows the new copy after you close and reopen it up to two times. Exact: the agent lists the two key names and does not print the private key.
 
-**What it is.** An iPhone app file, then a link that installs it.
+### A6. First phone install is internal distribution
 
-**Why.** AppDrop only lets the computer that created a link replace that link. The first publish has to happen on the EAS machine that will publish later updates.
+**What it is.** Register the phone (P1), then the internal build (P2).
 
-**Open this page.** You approve item 11 and item 12 when the agent sends them. The agent runs the device profile `exact-ios-device`, then `bash scripts/appdrop.sh`.
+**Why.** This is the default. AppDrop is the fallback for Exact when the signed internal build does not install.
 
-**Save it as.**
+**Open this page.** The registration link, then the build link. Both come from the agent.
 
-- `APPDROP_UPDATE_LINK` — EAS production secret (the manage link)
-- `APP_OTA_DEVICE_BUILD` — EAS production, plain text (the build id, not a secret)
-- `APP_OTA_SIM_BUILD` — same, only if a simulator should get its own updates
+**Save it as.** Nothing for the registration. If the agent falls back to AppDrop, then `APPDROP_UPDATE_LINK` as an EAS secret.
 
-**Check.** You install from the link. The agent can publish a second build to the **same** link with `--update`.
+**Check.** The app opens from the build page Install button. A phone added later is missing until the agent builds again.
 
-### A7. Screenshots at four sizes, before every small update
+### A7. Cloud simulator before every handoff
 
-**What it is.** Pictures of the app at a folded phone width, a normal iPhone, sideways, and a wide unfolded screen.
+**What it is.** The agent runs the app on Expo Simulators and sends you pictures.
 
-**Why.** A layout that looks fine on one phone can break on a fold or a wide screen.
+**Why.** You should see the change on a phone-shaped screen before it is installed or updated. This spends Expo minutes. Simulators need a paid EAS plan. The agent checks `npx eas-cli@latest simulator:availability` first and sends you [expo.dev/pricing](https://expo.dev/pricing) if the plan does not include them.
 
-**Open this page.** None. The agent sends the pictures in chat.
+**Open this page.** None, unless the agent sends a preview link. That link is private to your Expo account unless you asked for a public one.
 
-**Save it as.** Nothing.
+**Save it as.** Nothing. `.env.eas-simulator` is a session token. It stays gitignored.
 
-**Check.** You can see four pictures, and the agent waits if you ask for a change.
+**Check.** You get screenshots of a narrow phone, a normal phone, landscape, and a wide layout when the device catalog has one. The agent says if a width was not in the catalog.
 
 ### A8. Ask before merging and before TestFlight
 
-**What it is.** The agent does not merge the code to the main branch, and does not upload to TestFlight, until you say yes.
+**What it is.** The agent does not merge to the main branch, and does not upload to TestFlight, until you say yes.
 
-**Why.** Merging can ship. TestFlight is unproven here.
+**Why.** Merging can ship. TestFlight is item 14. It is the standard path for Expo and unproven for Exact.
 
-**Open this page.** None until you want TestFlight (item 13).
+**Open this page.** None until you want TestFlight.
 
 **Save it as.** Nothing.
 
 **Check.** Nothing lands on the main branch and nothing appears in TestFlight unless you asked for it.
+
+### A9. Expo Observe
+
+**What it is.** Expo's measurement of how long the app takes to open, plus errors. It works for Expo apps and for Exact. It does not run inside Expo Go. It needs a development, internal, or production build.
+
+**Why.** You can see startup time in the Expo dashboard and in Expo Services.
+
+**Expo app.** Already wired in `starters/expo-app`: `expo-observe` ~58, `ObserveRoot`, `Observe.configure({ integrations: { 'expo-router': true } })`, and `markInteractive()` on both tabs. The production profile sets `uploadSourceMaps: true` so error stacks can be read. Docs: [Set up Expo Observe](https://docs.expo.dev/eas/observe/get-started/). Dashboard: `https://expo.dev/accounts/YOUR-ACCOUNT/projects/YOUR-SLUG/observe`.
+
+**Exact app.** Observe is built in. It is not an npm package. `app.json` has `"launch": ["observe"]`. After `eas init`, replace `REPLACE_WITH_EAS_PROJECT_ID` with the real project id. A debug build sends nothing unless `dispatchInDebug` is true. Recipe: [Measure an app with Expo Observe](https://exact.expo.dev/docs/recipes/observe).
+
+**Not confirmed.** Native iOS symbol upload wants `uploadDebugSymbols: true` and EAS CLI 28.1 or newer ([get started, step 8](https://docs.expo.dev/eas/observe/get-started/)). This template does not set that flag, because the Exact build pin is EAS CLI 27.1.0. The agent turns it on when `eas-cli@latest` is new enough. Exact Observe has no Windows part and no web or Linux rows in `observe:metrics-summary`.
+
+**Check.** After a release build has been opened and backgrounded, `npx eas-cli@latest observe:metrics-summary --days 1` shows a row. The person can also open the Observe tab, or the Overview in Expo Services.

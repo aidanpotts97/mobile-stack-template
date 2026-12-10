@@ -1,0 +1,64 @@
+# Signed ad hoc .ipa for EAS internal distribution.
+# Profile: exact-ios-internal.
+# UNPROVEN for Exact. The same signing steps as the store profile, with an
+# ad hoc profile (the devices registered before this build) instead of an
+# App Store profile. If this build does not install, use AppDrop
+# (exact-ios-device, unsigned) which is the path that has shipped.
+# Do not set withoutCredentials, or buildCredentials is empty.
+build:
+  name: Exact app (iOS internal, signed)
+  steps:
+    - eas/checkout
+
+    - eas/restore_cache:
+        name: Restore toolchains
+        inputs:
+          key: exact-template-ios-v1
+          path: .build/eas-cache
+
+    - run:
+        name: Toolchains and public expo/exact
+        command: APP_EAS_CACHE=1 bash scripts/eas-prepare.sh
+
+    - run:
+        name: Metal toolchain
+        command: bash scripts/eas-metal.sh
+
+    - eas/resolve_build_config
+
+    - run:
+        name: Build the signed internal ipa
+        id: archive
+        outputs: [ipa]
+        command: |
+          set -euo pipefail
+          export EXACT_BUILD_NUMBER="${ eas.job.version.buildNumber }"
+          CI_IOS_CREDENTIALS=$(mktemp)
+          cat > "$CI_IOS_CREDENTIALS" <<'CREDENTIALS'
+          ${ eas.job.secrets.buildCredentials }
+          CREDENTIALS
+          export CI_IOS_CREDENTIALS
+          # shellcheck disable=SC1091
+          source scripts/eas-sign.sh
+          APP_EAS_CACHE=1 bash scripts/eas-ios.sh internal
+          ipa=$(find dist -maxdepth 1 -name '*.ipa' | head -1)
+          set-output ipa "$PWD/$ipa"
+
+    - eas/save_cache:
+        name: Save toolchains
+        if: ${ always() }
+        inputs:
+          key: exact-template-ios-v1
+          path: .build/eas-cache
+
+    - eas/upload_artifact:
+        name: Upload the ipa
+        inputs:
+          type: application-archive
+          path: ${ steps.archive.ipa }
+
+    - eas/upload_artifact:
+        name: Upload the update receipt
+        inputs:
+          type: build-artifact
+          path: dist/ota-bake-internal.tgz

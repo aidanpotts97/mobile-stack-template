@@ -4,7 +4,7 @@ December 2026. This is the original setup guide, updated with what worked while 
 
 The person on the phone is not a developer. They type requests and tap links. The agent runs every tool on a cloud computer. Nothing in this stack needs a Mac on a desk. Builds, signing, and updates run on Expo's cloud. An optional server runs on Fly.
 
-Do the accounts in [setup-checklist.md](setup-checklist.md), one at a time. Then the agent follows Part B below.
+The agent starts with the ten questions at the top of [setup-checklist.md](setup-checklist.md), one at a time. Then it follows Part B below.
 
 When a step says **Confirm**, the agent stops and asks. The agent does not guess.
 
@@ -16,10 +16,11 @@ When a step says **Confirm**, the agent stops and asks. The agent does not guess
 | Store code | GitHub | [github.com](https://github.com) |
 | App framework | Exact (web, iOS, and macOS) | The agent's cloud computer. Public source: [github.com/expo/exact](https://github.com/expo/exact) |
 | Build the iPhone app with no Mac | Expo Build, custom steps in `.eas/build/` | Expo's cloud Mac image `macos-tahoe-26.6-xcode-27.2` |
-| Install on a phone without TestFlight | AppDrop | [appdrop.app](https://appdrop.app) |
+| Install on a phone, default | EAS internal distribution | Expo cloud, then a link on the iPhone. No TestFlight |
+| Install on a phone, Exact fallback | AppDrop | [appdrop.app](https://appdrop.app). Use when the signed Exact internal build does not install |
 | Look at a change on a simulator | Expo Simulators | Expo's cloud |
 | Send a build to TestFlight | Expo Submit | Expo's cloud. **Unproven for this Exact path.** |
-| Ship a small fix without a new install | Exact's signed update (not `eas update`), published by an EAS workflow | Expo's cloud |
+| Ship a small fix without a new install | EAS Update for an Expo app. Exact's signed update for an Exact app | Expo's cloud |
 | Run a simulator build when asked | `.eas/workflows/simulator.yml` | Expo's cloud. Off until someone starts it. |
 | Optional server | Snapback on Fly | [fly.io](https://fly.io). Off unless you opt in. |
 | Watch builds from the phone | Expo Services | [App Store](https://apps.apple.com/us/app/expo-services/id6822373026) |
@@ -27,6 +28,41 @@ When a step says **Confirm**, the agent stops and asks. The agent does not guess
 Two command-line tools show up below. **EAS CLI** (`eas`) talks to Expo: builds, submits, workflows, simulators. **Exact's CLI** (`bun exact.mjs`) builds and tests the app. The agent runs both. You run neither.
 
 Exact Build (`exact.appdrop.app`) is a second way to get an unsigned iPhone package if you are not using the EAS custom build. The path that has actually shipped an Exact app is the EAS custom build in this repository. Prefer that.
+
+## Get the app on the iPhone
+
+This is the default for an Expo app and for an Exact app. It is not TestFlight.
+
+1. The person has the paid Apple Developer Program.
+2. The agent runs `bash scripts/register-device.sh` and sends the URL. The person opens it in Safari on the iPhone, installs the configuration profile, and turns on Developer Mode. Steps and links are in [setup-checklist.md](setup-checklist.md) under "Register and install".
+3. The agent starts the internal build. Expo preview: `bash scripts/internal-build.sh --framework expo --profile preview`. Exact: `bash scripts/internal-build.sh --framework exact`. Both pass `--refresh-ad-hoc-provisioning-profile`, so a phone registered after the previous build is included. A newly registered phone is not in an old build.
+4. The agent sends the build page link. The person taps Install.
+
+Expo profiles in `starters/expo-app/eas.json`:
+
+| Profile | Settings | Use |
+|---|---|---|
+| `development` | `developmentClient: true`, `distribution: internal`, channel `development` | Native work still changing. The dev client can load a bundle the agent is serving |
+| `preview` | `distribution: internal`, channel `preview` | The everyday install. Opens without a dev server |
+| `simulator` | `ios.simulator: true` | Expo Simulators. Not an install on the phone |
+| `production` | `distribution: store`, channel `production` | TestFlight and the store. Ask first |
+
+Exact profiles in the root `eas.json`:
+
+| Profile | Settings | Use |
+|---|---|---|
+| `exact-ios-internal` | `distribution: internal`, signed custom build, no `withoutCredentials` | The headline try. **Unproven.** Same signing idea as the store profile, with an ad hoc profile of registered devices |
+| `exact-ios-device` | `withoutCredentials: true` | Unsigned `.ipa` for AppDrop. The fallback when the signed internal build does not install |
+| `exact-ios-simulator` | simulator custom build | Expo Simulators |
+| `exact-ios-store` | signed store custom build | TestFlight. **Unproven.** Ask first |
+
+A team App Store Connect API key is required for the non-interactive device-list refresh. Names: `EXPO_ASC_API_KEY_PATH`, `EXPO_ASC_KEY_ID`, `EXPO_ASC_ISSUER_ID`. Page: [App Store Connect API](https://appstoreconnect.apple.com/access/integrations/api). An individual key cannot update provisioning profiles.
+
+| Route | Needs | How long | Best for |
+|---|---|---|---|
+| Internal distribution | Paid Apple Developer account, registration link, then the build link | Taps, then a cloud build. A new membership can add 24–72 hours the first time | Default install, both frameworks |
+| TestFlight | That account, a yes, the TestFlight app | Often 10–15 minutes of Apple processing after an accepted upload. Exact's upload is unproven | Store path. Standard for Expo |
+| AppDrop | Apple ID. Paid account lasts about a year | Cloud build, then one stable link | Exact fallback |
 
 ## What a real app taught us
 
@@ -176,7 +212,9 @@ Tell them Apple's processing often takes 10 to 15 minutes, and that this Exact u
 
 There is no `submit-ios.yml` in this template on purpose. Add one only after a manual upload has succeeded, and only with their yes.
 
-### Phase 9 — AppDrop
+### Phase 9 — AppDrop, only as the Exact fallback
+
+The default phone install is internal distribution, earlier in this guide. Use this phase when `exact-ios-internal` does not install, or when they asked for AppDrop.
 
 1. Say that the device build spends Expo minutes.
 2. Build: `npx eas-cli@27.1.0 build --profile exact-ios-device --platform ios --non-interactive --no-wait`. Or run the **Device** workflow (`.eas/workflows/device.yml`) by hand.
@@ -237,6 +275,7 @@ A secret never goes in git, in the app bundle, or in the chat. The checklist is 
 | Name | Allows | Who makes it | Where |
 |---|---|---|---|
 | `EXPO_TOKEN` | EAS CLI with no sign-in prompt | The person, [access tokens](https://expo.dev/settings/access-tokens) | Agent secret. GitHub Actions secret only if GitHub runs EAS CLI |
+| `EXPO_ASC_API_KEY_PATH`, `EXPO_ASC_KEY_ID`, `EXPO_ASC_ISSUER_ID` | Refresh the internal device list and submit | The person, [API keys](https://appstoreconnect.apple.com/access/integrations/api), or Expo during `eas credentials` | EAS secrets. The path is a `.p8` file. Not in git |
 | `EXACT_UPDATE_PRIVATE_KEY` | Signs Exact updates | The agent, `scripts/ota-keygen.sh` | EAS production file secret |
 | `EXACT_UPDATE_PUBLIC_KEY` | The phone checks the signature | The agent, same key pair | EAS production, sensitive. Baked into the binary |
 | `APPDROP_UPDATE_LINK` | Replace the install the phone already has | First publish on an EAS machine | EAS production secret |

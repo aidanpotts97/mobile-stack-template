@@ -61,6 +61,18 @@ manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
 for rel in ["app.config.js", "app.contract", "app.test.contract", "package.json"]:
     replace_text(root / rel)
 
+expo_manifest = root / "starters" / "expo-app" / "app.json"
+if expo_manifest.exists():
+    expo = json.loads(expo_manifest.read_text())
+    block = expo.setdefault("expo", {})
+    block["name"] = name
+    block["slug"] = slug
+    ios = block.setdefault("ios", {})
+    ios["bundleIdentifier"] = bundle
+    android = block.setdefault("android", {})
+    android["package"] = bundle
+    expo_manifest.write_text(json.dumps(expo, indent=2) + "\n")
+
 launcher = root / "exact.mjs"
 launcher_text = launcher.read_text()
 launcher_text = re.sub(

@@ -39,6 +39,12 @@
     "id": "com.example.app",
     "name": "Example App"
   },
+  "launch": ["observe"],
+  "moduleConfig": {
+    "observe": {
+      "projectId": "REPLACE_WITH_EAS_PROJECT_ID"
+    }
+  },
   "version": "1.0.0",
   "description": "Phone-only Exact starter. Rename it before the first device build.",
   "orientation": "any",
