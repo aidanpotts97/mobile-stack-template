@@ -1,0 +1,26 @@
+name: AppDrop
+
+# Unsigned device build (profile appdrop), then an AppDrop share link.
+# AppDrop signs the app on each phone with that person's Apple ID, so no
+# paid Apple account is needed (a free Apple ID install lasts about 7 days).
+# Each run makes a new share link. To keep one link, save its update link as
+# the secret APPDROP_UPDATE_LINK in the preview environment, then uncomment
+# update_link. Manual only.
+on:
+  workflow_dispatch: {}
+
+jobs:
+  build_ios:
+    name: iOS device build (unsigned)
+    type: build
+    params:
+      platform: ios
+      profile: appdrop
+
+  appdrop:
+    name: Publish to AppDrop
+    type: appdrop
+    needs: [build_ios]
+    params:
+      build_id: ${{ needs.build_ios.outputs.build_id }}
+      # update_link: ${{ env.APPDROP_UPDATE_LINK }}

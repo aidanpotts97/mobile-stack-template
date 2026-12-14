@@ -72,6 +72,8 @@ if expo_manifest.exists():
     android = block.setdefault("android", {})
     android["package"] = bundle
     expo_manifest.write_text(json.dumps(expo, indent=2) + "\n")
+    for flow in (root / "starters" / "expo-app" / "maestro").glob("*.yaml"):
+        replace_text(flow)
 
 launcher = root / "exact.mjs"
 launcher_text = launcher.read_text()

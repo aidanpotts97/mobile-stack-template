@@ -1,0 +1,22 @@
+name: Simulator build and check
+
+# Builds the iOS Simulator app, then runs the Maestro check in maestro/.
+# Open the build on a cloud iPhone with Expo Simulators. Manual only.
+on:
+  workflow_dispatch: {}
+
+jobs:
+  build_simulator:
+    name: iOS simulator build
+    type: build
+    params:
+      platform: ios
+      profile: simulator
+
+  maestro:
+    name: Maestro check
+    type: maestro
+    needs: [build_simulator]
+    params:
+      build_id: ${{ needs.build_simulator.outputs.build_id }}
+      flow_path: ./maestro

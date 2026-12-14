@@ -1,0 +1,23 @@
+name: TestFlight (Exact, unproven)
+
+# Exact store build (exact-ios-store), then upload to TestFlight. Written,
+# not yet proven for Exact. Uses the app owner's Apple account. Ask the app
+# owner before every run. Manual only.
+on:
+  workflow_dispatch: {}
+
+jobs:
+  store:
+    name: iOS store build
+    type: build
+    params:
+      platform: ios
+      profile: exact-ios-store
+
+  testflight:
+    name: Upload to TestFlight
+    type: testflight
+    needs: [store]
+    params:
+      build_id: ${{ needs.store.outputs.build_id }}
+      profile: production

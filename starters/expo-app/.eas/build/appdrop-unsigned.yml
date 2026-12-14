@@ -1,0 +1,44 @@
+# Unsigned iPhone .ipa for AppDrop. AppDrop signs it on each phone with that
+# person's Apple ID, so this build needs no Apple credentials.
+# Profile: appdrop in eas.json. Workflow: .eas/workflows/appdrop.yml.
+build:
+  name: Expo app (iOS device, unsigned, for AppDrop)
+  steps:
+    - eas/checkout
+    - eas/install_node_modules
+    - eas/resolve_build_config
+    - eas/prebuild
+    - run:
+        name: Install pods
+        working_directory: ./ios
+        command: pod install
+    - eas/configure_eas_update
+    - run:
+        name: Archive without signing
+        id: archive
+        outputs: [ipa]
+        command: |
+          set -euo pipefail
+          cd ios
+          WORKSPACE=$(ls -d *.xcworkspace | head -1)
+          SCHEME=${WORKSPACE%.xcworkspace}
+          LOG=$PWD/build/xcodebuild.log
+          mkdir -p build
+          if ! xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release \
+              -sdk iphoneos -destination 'generic/platform=iOS' \
+              -archivePath "$PWD/build/App.xcarchive" archive \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" > "$LOG" 2>&1; then
+            tail -n 200 "$LOG"
+            exit 1
+          fi
+          tail -n 20 "$LOG"
+          rm -rf build/Payload
+          mkdir -p build/Payload
+          cp -R build/App.xcarchive/Products/Applications/*.app build/Payload/
+          (cd build && zip -qry "$SCHEME.ipa" Payload)
+          set-output ipa "$PWD/build/$SCHEME.ipa"
+    - eas/upload_artifact:
+        name: Upload the ipa
+        inputs:
+          type: application-archive
+          path: ${ steps.archive.ipa }

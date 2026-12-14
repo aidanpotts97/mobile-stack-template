@@ -1,0 +1,25 @@
+name: AppDrop
+
+# Exact: unsigned device build (exact-ios-device), then an AppDrop share link.
+# AppDrop signs the app on each phone with that person's Apple ID.
+# Each run makes a new share link. To keep one link, save its update link as
+# the secret APPDROP_UPDATE_LINK in the production environment, then
+# uncomment update_link. Manual only.
+on:
+  workflow_dispatch: {}
+
+jobs:
+  device:
+    name: iOS device build (unsigned)
+    type: build
+    params:
+      platform: ios
+      profile: exact-ios-device
+
+  appdrop:
+    name: Publish to AppDrop
+    type: appdrop
+    needs: [device]
+    params:
+      build_id: ${{ needs.device.outputs.build_id }}
+      # update_link: ${{ env.APPDROP_UPDATE_LINK }}

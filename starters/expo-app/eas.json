@@ -23,6 +23,16 @@
         "simulator": true
       }
     },
+    "appdrop": {
+      "distribution": "internal",
+      "withoutCredentials": true,
+      "autoIncrement": true,
+      "channel": "preview",
+      "environment": "preview",
+      "ios": {
+        "config": "appdrop-unsigned.yml"
+      }
+    },
     "production": {
       "distribution": "store",
       "autoIncrement": true,

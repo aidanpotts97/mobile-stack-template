@@ -1,0 +1,15 @@
+name: Internal build
+
+# Signed build for phones registered with `eas device:create`. Install from the
+# build page link. Needs a paid Apple Developer account. Manual only.
+on:
+  workflow_dispatch: {}
+
+jobs:
+  build_ios:
+    name: iOS internal build
+    type: build
+    params:
+      platform: ios
+      profile: preview
+      refresh_ad_hoc_provisioning_profile: true

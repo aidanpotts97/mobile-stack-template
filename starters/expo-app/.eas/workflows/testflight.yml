@@ -1,0 +1,23 @@
+name: TestFlight
+
+# Store build, then upload to TestFlight. Uses the app owner's Apple account
+# and the production submit profile in eas.json. Ask the app owner before
+# every run. Manual only.
+on:
+  workflow_dispatch: {}
+
+jobs:
+  build_ios:
+    name: iOS store build
+    type: build
+    params:
+      platform: ios
+      profile: production
+
+  testflight:
+    name: Upload to TestFlight
+    type: testflight
+    needs: [build_ios]
+    params:
+      build_id: ${{ needs.build_ios.outputs.build_id }}
+      profile: production

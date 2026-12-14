@@ -1,0 +1,11 @@
+name: Web
+
+# Expo Hosting: deploys the web version of the app to a *.expo.app address.
+# Without prod: true it makes a preview address only. Manual only.
+on:
+  workflow_dispatch: {}
+
+jobs:
+  deploy_web:
+    name: Deploy web preview
+    type: deploy

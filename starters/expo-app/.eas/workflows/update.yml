@@ -1,0 +1,21 @@
+name: Publish an update
+
+# Expo Update: sends JavaScript and image changes to installed builds on a
+# channel. A native change needs a new build. Run `eas update:configure` once
+# first. Manual only.
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        type: string
+        required: false
+        default: preview
+        description: preview (internal, AppDrop, simulator builds) or production (TestFlight, App Store)
+
+jobs:
+  publish_update:
+    name: Publish update
+    type: update
+    environment: preview
+    params:
+      channel: ${{ inputs.channel || 'preview' }}
