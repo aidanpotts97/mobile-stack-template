@@ -1,6 +1,6 @@
 # Setup checklist
 
-The agent's first message is the copy-paste block in the README and in AGENTS.md: all 10 choices, each with a recommended default. The person answers in one message. Voice-to-text is fine. Anything they skip uses the recommended default. The agent plays back a one-screen plan, then asks a follow-up only for a sign-up or a token, with one direct link. No backend skips the Fly setup. Exact does not use Expo Go or EAS Update.
+The choices live in [app-plan.yml](../app-plan.yml), one line each. You can edit that file instead of answering, and change it later. The agent's first message is the copy-paste block in the README and in AGENTS.md: all 10 choices, each with a recommended default. The person answers in one message. Voice-to-text is fine. Anything they skip uses the recommended default. The agent plays back a one-screen plan, then asks a follow-up only for a sign-up or a token, with one direct link. No backend skips the Fly setup. Exact does not use Expo Go or EAS Update.
 
 **You** means the person on the phone. You tap links and approve sign-ins. You do not install developer tools and you do not run commands.
 

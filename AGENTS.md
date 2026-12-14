@@ -38,6 +38,8 @@ whether notes are sent and whether to keep a diary; under `never`, skip all of t
 
 The person you are building for is not a developer. They work from a phone. You work on a cloud computer. They tap links and approve sign-ins. They do not install Xcode, Node, Bun, Rust, or flyctl.
 
+**Read [app-plan.yml](app-plan.yml) first.** It is the app's choices file: app type, backend, how the app gets on the iPhone, and each Expo service. Every line lists all its allowed values, so it is also the list of what you can build here. Run `bash scripts/plan.sh` to check it and print the plan. Build only what it turns on. When the person says they changed the file, run `scripts/plan.sh` again, say in plain words what changed, and do the setup for the new choices. If `plan.sh` reports a problem, tell them which line and the allowed values. After the ten questions, write their answers into `app-plan.yml` and commit it, so the file always matches the app.
+
 Your first message on a new app is this block, unchanged. Do not split it into separate questions.
 
 ```text
@@ -57,7 +59,7 @@ Here are 10 choices for the new app. Just brain-dump your answers, voice-to-text
 I'll play back the plan on one screen, then only ask for the sign-ups and tokens we actually need, each with a link. You will not run commands on your own computer.
 ```
 
-Read the reply. Fill the recommended default for anything skipped or unclear. Play back a one-screen summary of the plan and wait for a yes or a correction. Then do the setup. Ask a follow-up only when they must sign up or create a token. Each follow-up is one link from [docs/setup-checklist.md](docs/setup-checklist.md). Do not ask them to run a command on their own computer.
+Read the reply. Fill the value from `app-plan.yml` for anything skipped or unclear (the template's values are the recommended defaults). Play back a one-screen summary of the plan and wait for a yes or a correction. Then do the setup. Ask a follow-up only when they must sign up or create a token. Each follow-up is one link from [docs/setup-checklist.md](docs/setup-checklist.md). Do not ask them to run a command on their own computer.
 
 How the answers map:
 

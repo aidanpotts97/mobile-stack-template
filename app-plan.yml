@@ -1,0 +1,33 @@
+# App plan: the choices for this app.
+#
+# You: change the word after a colon, save, and tell the agent "I changed app-plan.yml".
+# Every line lists all its choices after the # sign. Leave a line as it is to keep it.
+# The agent: read this file first, play it back as the plan, and build only what it says.
+# `bash scripts/plan.sh` checks it and prints what each choice means.
+
+# 1. Which kind of app. expo = standard Expo app with Expo Router (starters/expo-app).
+#    exact = Exact app (repository root).
+app_type: expo                # expo | exact
+
+# 2. A server for shared data. Most apps do not need one.
+backend: none                 # none | fly-snapback
+
+# 3. How the app gets on your iPhone. List more than one with commas.
+#    expo-go    quick look in the Expo Go app, no install. Expo apps only.
+#    internal   register your phone from a link, then install from a link. Paid Apple account.
+#    appdrop    one share link. A free Apple ID works (about 7 days per install).
+#    testflight Apple's tester app. The agent asks before every upload.
+#    launch     Expo Launch, from a browser. Expo apps only, and the repo must be public.
+install_on_iphone: internal   # expo-go | internal | appdrop | testflight | launch
+
+# 4. Expo services. yes or no for each.
+simulators: yes               # yes | no   cloud iPhone screenshots before every install or update
+updates: yes                  # yes | no   small fixes without a new install
+observe: yes                  # yes | no   startup time and errors from real installs
+workflows: yes                # yes | no   one-tap cloud jobs (build, AppDrop, update, TestFlight)
+maestro_check: yes            # yes | no   automatic screen check after a simulator build. Expo apps only
+web: no                       # yes | no   a web version on Expo Hosting. Expo apps only
+expo_services_app: yes        # yes | no   watch builds and the app from the Expo Services iPhone app
+
+# 5. Extras.
+slack_notes: no               # yes | no   a form in the app that posts a note to Slack

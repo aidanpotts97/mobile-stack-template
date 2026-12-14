@@ -23,6 +23,10 @@ Here are 10 choices for the new app. Just brain-dump your answers, voice-to-text
 I'll play back the plan on one screen, then only ask for the sign-ups and tokens we actually need, each with a link. You will not run commands on your own computer.
 ```
 
+### Your choices live in one file
+
+[app-plan.yml](app-plan.yml) holds every choice above, one per line, with all the allowed values written next to it. The agent reads it first, so it knows what it can build. After you copy the template, change a word in that file (for example `app_type: expo` to `app_type: exact`, or add `appdrop` to `install_on_iphone`), save it on GitHub, and tell the agent "I changed app-plan.yml". The agent checks the file with `bash scripts/plan.sh` and tells you if a choice does not fit, such as Expo Go with an Exact app.
+
 The long version is [docs/phone-only-stack-guide.md](docs/phone-only-stack-guide.md). Agent rules are in [AGENTS.md](AGENTS.md).
 
 This repository is public. It contains no real project ids, team ids, signing keys, or webhook URLs. Your app should be a **private** copy.
@@ -31,7 +35,7 @@ This repository is public. It contains no real project ids, team ids, signing ke
 
 1. Open [Use this template](https://github.com/aidanpotts97/mobile-stack-template/generate) and make a **private** copy with your app's name.
 2. Open your coding agent (Claude Code or Cursor) on that private copy and say: "Start a new app from this template."
-3. The agent sends the 10 questions above. Answer them in one message. The first answer picks the app type:
+3. Optional: edit [app-plan.yml](app-plan.yml) first. Otherwise the agent sends the 10 questions above, with the file's values as the defaults. Answer them in one message. The first answer picks the app type:
    - **Expo**: a standard React Native app with Expo Router, in `starters/expo-app`. The usual choice.
    - **Exact**: an Exact app, at the repository root.
 4. The agent sends you only the sign-up and token links you need, one at a time.

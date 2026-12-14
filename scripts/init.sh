@@ -2,6 +2,7 @@
 # First step on the cloud computer. Ask which framework, then prepare that one.
 #   scripts/init.sh --framework exact
 #   scripts/init.sh --framework expo
+#   scripts/init.sh                    (uses app_type from app-plan.yml)
 # Does not build, sign, register a device, or talk to Apple, AppDrop, or Fly.
 set -euo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -18,6 +19,13 @@ while [ $# -gt 0 ]; do
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
 done
+
+# No --framework: use app_type from app-plan.yml, after checking the whole plan.
+if [ -z "$FRAMEWORK" ] && [ -f "$APP_ROOT/app-plan.yml" ]; then
+  bash "$HERE/plan.sh"
+  FRAMEWORK=$(bash "$HERE/plan.sh" --get app_type)
+  echo "framework from app-plan.yml: $FRAMEWORK"
+fi
 
 if [ -z "$FRAMEWORK" ]; then
   cat <<'EOF' >&2

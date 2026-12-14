@@ -1,0 +1,127 @@
+#!/usr/bin/env bash
+# Read app-plan.yml, check every choice, and print the plan in plain words.
+#   bash scripts/plan.sh            check the file and print the plan
+#   bash scripts/plan.sh --get KEY  print one value, for other scripts
+# Exits 1 when a choice is not allowed (for example Expo Go with an Exact app).
+set -euo pipefail
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+APP_ROOT=$(cd "$HERE/.." && pwd)
+PLAN=${APP_PLAN:-$APP_ROOT/app-plan.yml}
+
+GET=""
+case "${1:-}" in
+  --get) GET=${2:?--get needs a key, for example app_type} ;;
+  -h|--help) sed -n '2,5p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  "") ;;
+  *) echo "unknown argument: $1" >&2; exit 2 ;;
+esac
+
+if [ ! -f "$PLAN" ]; then
+  echo "no plan file at $PLAN" >&2
+  exit 1
+fi
+
+python3 - "$PLAN" "$GET" <<'PY'
+import re, sys
+
+path, get = sys.argv[1], sys.argv[2]
+allowed = {
+    "app_type": {"expo", "exact"},
+    "backend": {"none", "fly-snapback"},
+    "install_on_iphone": {"expo-go", "internal", "appdrop", "testflight", "launch"},
+    "simulators": {"yes", "no"},
+    "updates": {"yes", "no"},
+    "observe": {"yes", "no"},
+    "workflows": {"yes", "no"},
+    "maestro_check": {"yes", "no"},
+    "web": {"yes", "no"},
+    "expo_services_app": {"yes", "no"},
+    "slack_notes": {"yes", "no"},
+}
+multi = {"install_on_iphone"}
+
+values, errors, notes = {}, [], []
+for number, raw in enumerate(open(path, encoding="utf-8"), 1):
+    line = raw.split("#", 1)[0].strip()
+    if not line:
+        continue
+    match = re.fullmatch(r"([a-z_]+)\s*:\s*(.*)", line)
+    if not match:
+        errors.append(f"line {number}: expected 'name: value', found {line!r}")
+        continue
+    key, value = match.group(1), match.group(2).strip().lower()
+    if key not in allowed:
+        errors.append(f"line {number}: unknown choice {key!r}")
+        continue
+    items = [v.strip() for v in value.split(",") if v.strip()] if key in multi else [value]
+    if not items:
+        errors.append(f"{key}: empty. Pick one of: {', '.join(sorted(allowed[key]))}")
+        continue
+    for item in items:
+        if item not in allowed[key]:
+            errors.append(f"{key}: {item!r} is not a choice. Pick from: {', '.join(sorted(allowed[key]))}")
+    values[key] = items if key in multi else items[0]
+
+for key in allowed:
+    if key not in values:
+        errors.append(f"{key}: missing. Add the line back from the template")
+
+if get:
+    if get not in values:
+        sys.exit(f"{get} is not set in {path}")
+    value = values[get]
+    print(",".join(value) if isinstance(value, list) else value)
+    sys.exit(0)
+
+app = values.get("app_type")
+routes = values.get("install_on_iphone", [])
+if app == "exact":
+    for route, why in (("expo-go", "Expo Go only runs Expo apps"),
+                       ("launch", "Expo Launch supports Expo, React Native and Flutter, not Exact")):
+        if route in routes:
+            errors.append(f"install_on_iphone: {route} does not work with an Exact app. {why}")
+    for key, why in (("maestro_check", "the Maestro check is only set up for the Expo app"),
+                     ("web", "the web deploy is only set up for the Expo app")):
+        if values.get(key) == "yes":
+            notes.append(f"{key}: yes is ignored for an Exact app, because {why}")
+    if values.get("updates") == "yes":
+        notes.append("updates: an Exact app uses Exact's own signed updates (.eas/workflows/ota.yml), not Expo Update")
+    if "testflight" in routes or "internal" in routes:
+        notes.append("Exact's signed internal build and TestFlight are written but unproven. AppDrop is the proven route")
+if "launch" in routes:
+    notes.append("launch: Expo Launch only reads public GitHub repositories. The agent asks before making the repo public")
+if "testflight" in routes:
+    notes.append("testflight: the agent asks before every TestFlight upload")
+if "expo-go" in routes and values.get("observe") == "yes":
+    notes.append("observe: Observe is off inside Expo Go. It runs in real installs")
+if values.get("maestro_check") == "yes" and values.get("simulators") == "no":
+    notes.append("maestro_check: runs on a cloud simulator build, so it also uses Expo simulator minutes")
+
+if errors:
+    print("app-plan.yml has problems:")
+    for e in errors:
+        print(f"  - {e}")
+    sys.exit(1)
+
+folder = "starters/expo-app" if app == "expo" else "the repository root"
+workflows = "starters/expo-app/.eas/workflows" if app == "expo" else ".eas/workflows"
+route_words = {
+    "expo-go": "Expo Go (npm run go)",
+    "internal": "internal build (" + ("profile preview, internal.yml" if app == "expo" else "profile exact-ios-internal") + ")",
+    "appdrop": "AppDrop (appdrop.yml)",
+    "testflight": "TestFlight (testflight.yml, asks first)",
+    "launch": "Expo Launch (needs a public repo)",
+}
+print(f"App type: {app}, in {folder}")
+print(f"Backend: {values['backend']}")
+print("On your iPhone: " + ", ".join(route_words[r] for r in routes))
+on = [k for k in ("simulators", "updates", "observe", "workflows", "maestro_check", "web",
+                  "expo_services_app", "slack_notes") if values.get(k) == "yes"]
+off = [k for k in ("simulators", "updates", "observe", "workflows", "maestro_check", "web",
+                   "expo_services_app", "slack_notes") if values.get(k) == "no"]
+print("On: " + (", ".join(on) or "nothing"))
+print("Off: " + (", ".join(off) or "nothing"))
+print(f"Workflows folder: {workflows}")
+for n in notes:
+    print(f"Note: {n}")
+PY
