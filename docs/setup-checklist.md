@@ -111,8 +111,9 @@ A fine-grained token is only if the agent says it still cannot see the repo: [gi
 
 - **Expo Go** (Expo apps only). A quick look in the Expo Go app. It cannot run Observe or a development client. Not available for Exact.
 - **Internal build** (recommended). The agent sends a link, you tap it on the iPhone to register the phone, then you install from the build's link. No TestFlight. Needs the paid [Apple Developer Program](https://developer.apple.com/programs/enroll/).
-- **AppDrop.** One share link. The proven fallback when a signed Exact build does not install. A free Apple ID install lasts about 7 days; a paid account about a year. [appdrop.app](https://appdrop.app).
+- **AppDrop.** One share link, for Expo and Exact apps. No paid Apple account needed: a free Apple ID install lasts about 7 days; a paid account about a year. Also the fallback when a signed Exact build does not install. [appdrop.app](https://appdrop.app).
 - **TestFlight.** Apple's tester app. Standard for an Expo app after you say yes. **Unproven for Exact.** You install from the TestFlight app, not from the build page.
+- **Expo Launch** (Expo apps only). Gets an Expo app to TestFlight from a browser, with Sign in with Apple. It only works with a **public** GitHub repository, so it is only for an app you are happy to make public. [launch.expo.dev](https://launch.expo.dev).
 
 Internal build steps (register, install the profile, Developer Mode, then the build link) are under [Register and install](#register-and-install) below. A phone you register later needs a **new build**.
 
@@ -216,7 +217,7 @@ A non-interactive build passes `--refresh-ad-hoc-provisioning-profile` so the ne
 |---|---|---|---|
 | Internal distribution (default) | Paid Apple Developer account, the registration link, then the build link | A few taps, then a cloud build. A brand-new membership can add 24–72 hours the first time a device is registered | Getting the app on your iPhone without TestFlight |
 | TestFlight | The same paid account, plus you say yes. Install the TestFlight app | Apple's processing after the upload, often 10–15 minutes once the upload is accepted. Exact's upload is unproven | Testers and the App Store path. Standard for an Expo app |
-| AppDrop | An Apple ID. A paid account makes the install last about a year; a free one about 7 days | The cloud build, then one link | Exact, when the signed internal build does not install. Also a share link that stays the same |
+| AppDrop | An Apple ID. A paid account makes the install last about a year; a free one about 7 days | The cloud build, then one link | Expo or Exact, without a paid Apple account. Exact, when the signed internal build does not install. A share link that stays the same |
 
 ---
 

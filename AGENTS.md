@@ -67,7 +67,7 @@ How the answers map:
 4. No GitHub account: [github.com/signup](https://github.com/signup). Yes: connect it here and create a private repo from [the template](https://github.com/aidanpotts97/mobile-stack-template/generate).
 5. No Expo account: [expo.dev/signup](https://expo.dev/signup). Yes: [connections](https://expo.dev/settings/connections), [access token](https://expo.dev/settings/access-tokens) saved as `EXPO_TOKEN`, then `eas init` and project environment variables.
 6. Simulators default to yes. Use a cloud simulator before every update or install handoff. If the plan does not include them, send [expo.dev/pricing](https://expo.dev/pricing) and do not start a session.
-7. Internal build is the default. Expo Go is Expo-only and cannot run Observe. AppDrop is the Exact fallback when the signed internal build does not install. TestFlight is standard for Expo and unproven for Exact. Do not submit until they chose it.
+7. Internal build is the default. Expo Go is Expo-only; Observe is off there (`src/lib/observe.ts` skips it). AppDrop works for both: Expo uses the `appdrop` profile, Exact uses `exact-ios-device`. It is also the Exact fallback when the signed internal build does not install. TestFlight is standard for Expo and unproven for Exact. Do not submit until they chose it. Expo Launch is a TestFlight route for an Expo app in a **public** repo only; see the README.
 8. Yes is the default. Expo: `eas update:configure`, then `eas update`. Exact: not EAS Update. Use `scripts/ota-keygen.sh` and `.eas/workflows/ota.yml`, and say that plainly.
 9. Observe defaults to yes after a real build. The Expo starter is already wired. Exact: set `moduleConfig.observe.projectId` in the private app to the real project id.
 10. Send [Expo Services](https://apps.apple.com/us/app/expo-services/id6822373026) and ask them to install it and sign in.
@@ -142,7 +142,39 @@ The public template keeps `REPLACE_WITH_APPLE_TEAM_ID`, `REPLACE_WITH_ASC_APP_ID
 
 ## AppDrop
 
-Use AppDrop when Exact's signed internal build does not install, or when they ask for it. It is not the default. Publish the first install link from an EAS machine (`bash scripts/appdrop.sh`), never from a laptop. Login approval links expire within minutes. Later uploads use `--update` so the phone keeps the same link, and `--force` when the build number was used before. Pass any notes flag `npx appdrop@0.7.2 --help` lists. Then store the manage link as `APPDROP_UPDATE_LINK`. `appdrop login` does not transfer the manage key in `~/.appdrop/drops.json`.
+AppDrop gives one share link. It signs the app on each phone with that person's Apple ID, so the build is unsigned and needs no Apple credentials. A free Apple ID install lasts about 7 days; a paid account about a year.
+
+- Expo app: workflow `starters/expo-app/.eas/workflows/appdrop.yml` (profile `appdrop`, custom steps in `starters/expo-app/.eas/build/appdrop-unsigned.yml`).
+- Exact app: workflow `.eas/workflows/appdrop.yml` (profile `exact-ios-device`). Also the fallback when Exact's signed internal build does not install.
+
+Each workflow run makes a new share link unless `update_link` is set. To keep one link, make it once with `bash scripts/appdrop.sh` on an EAS machine (or `npx appdrop links` there after a publish), store the update link as the secret `APPDROP_UPDATE_LINK`, then uncomment `update_link` in the workflow. Login approval links expire within minutes. Re-uploading the same build number needs `--force`; the Expo `appdrop` profile auto-increments the build number. `appdrop login` does not transfer the manage key in `~/.appdrop/drops.json`.
+
+## Expo Go (Expo app only)
+
+A quick look with no build: from `starters/expo-app`, `npx expo start --go --tunnel ngrok` (install `@expo/ngrok` globally first, or log in and use the default tunnel). Send the `exp://` link, or open it on a cloud iPhone with Expo Go (`simulator:start` with Expo Go and the tunnel URL). Expo Go cannot load new native modules and does not run Observe; anything native needs a real build.
+
+## Workflows
+
+Every workflow is `workflow_dispatch` only. Start one with `npx eas-cli@latest workflow:run <file>.yml` from the app folder, or from the Expo dashboard or the Expo Services app.
+
+| Expo app (`starters/expo-app/.eas/workflows`) | What it does |
+|---|---|
+| `internal.yml` | Signed internal build (`preview`) with a refreshed ad hoc profile |
+| `simulator.yml` | Simulator build, then the Maestro check in `maestro/` |
+| `appdrop.yml` | Unsigned device build, then an AppDrop share link |
+| `update.yml` | Expo Update to the `preview` channel (input `channel` for `production`) |
+| `testflight.yml` | Store build, then TestFlight. Ask first |
+| `web.yml` | Expo Hosting preview deploy |
+
+| Exact app (`.eas/workflows`) | What it does |
+|---|---|
+| `device.yml` | Unsigned device build |
+| `simulator.yml` | Simulator build |
+| `appdrop.yml` | Unsigned device build, then an AppDrop share link |
+| `ota.yml` | Exact signed update |
+| `testflight.yml` | Store build, then TestFlight. Unproven. Ask first |
+
+For an Expo app built from GitHub, set the Expo project's base directory to `starters/expo-app` (Project settings → GitHub), or move the starter to the repository root in the private copy.
 
 ## Updates
 
@@ -167,7 +199,8 @@ The starter's `layout-mode` text is `folded`, `phone`, `landscape`, or `unfolded
 
 ## Ask first
 
-- Do not submit to TestFlight or run the `exact-ios-store` profile until they say yes. That path is **unproven**.
+- Do not run either `testflight.yml`, submit to TestFlight, or run the `exact-ios-store` or Expo `production` profile until they say yes. The Exact path is **unproven**.
+- Do not make the app repository public for Expo Launch unless they say yes.
 - Do not merge to the default branch until they say yes.
 - Do not create a Fly app unless they opt in. See `backend/README.md`.
 - Do not enable the push trigger on `.eas/workflows/simulator.yml` or `ota.yml` until they know it spends build minutes.

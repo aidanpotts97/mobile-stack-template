@@ -27,6 +27,51 @@ The long version is [docs/phone-only-stack-guide.md](docs/phone-only-stack-guide
 
 This repository is public. It contains no real project ids, team ids, signing keys, or webhook URLs. Your app should be a **private** copy.
 
+## How to start a new app
+
+1. Open [Use this template](https://github.com/aidanpotts97/mobile-stack-template/generate) and make a **private** copy with your app's name.
+2. Open your coding agent (Claude Code or Cursor) on that private copy and say: "Start a new app from this template."
+3. The agent sends the 10 questions above. Answer them in one message. The first answer picks the app type:
+   - **Expo**: a standard React Native app with Expo Router, in `starters/expo-app`. The usual choice.
+   - **Exact**: an Exact app, at the repository root.
+4. The agent sends you only the sign-up and token links you need, one at a time.
+5. When the first version is ready, the agent sends screenshots from a cloud iPhone, then the link that puts the app on your phone.
+
+You never run commands. The agent does that on its own cloud computer, and Expo builds the app in the cloud.
+
+## What works with each app type
+
+**Ready** means the template has it set up and it was run on Expo's cloud. **Set up** means the files are in place, but it needs your Apple account or your yes before its first real run. **Not possible** means the service does not support that app type.
+
+| Expo service or install route | Expo app (`starters/expo-app`) | Exact app (root) |
+|---|---|---|
+| Expo Go (quick look, no install) | Ready. `npm run go`, then open the link in Expo Go | Not possible. Expo Go only runs Expo apps |
+| Internal build (register phone, install from a link) | Set up. Profile `preview`, workflow `internal.yml`. Needs a paid Apple Developer account | Set up, unproven. Profile `exact-ios-internal` |
+| AppDrop (one share link, free Apple ID works) | Ready. Profile `appdrop`, workflow `appdrop.yml` | Ready. Profile `exact-ios-device`, workflow `appdrop.yml` |
+| TestFlight | Set up. Profile `production`, workflow `testflight.yml`. Asks first | Set up, unproven. Workflow `testflight.yml`. Asks first |
+| Expo Launch (App Store from a browser) | Set up. Needs a **public** repo. See below | Not possible. Launch supports Expo, React Native and Flutter |
+| Expo Build | Ready | Ready |
+| Expo Simulators (cloud iPhone) | Ready. Profile `simulator` | Ready. Profile `exact-ios-simulator` |
+| Expo Update (fixes without a new install) | Ready. Workflow `update.yml`. Run `eas update:configure` once per app | Exact's own signed updates instead. Workflow `ota.yml` |
+| Expo Observe (startup time, errors) | Set up. On in real builds, off in Expo Go | Ready. `"launch": ["observe"]` |
+| Expo Workflows (CI) | `internal`, `simulator`, `appdrop`, `update`, `testflight`, `web` | `device`, `simulator`, `appdrop`, `ota`, `testflight` |
+| Expo Submit | Set up inside `testflight.yml` | Set up inside `testflight.yml`, unproven |
+| Expo Hosting (web version) | Set up. Workflow `web.yml` | Not set up |
+| Maestro tests | Ready. `maestro/home.yaml`, run by `simulator.yml` | Not set up |
+| Expo Metadata (store listing) | Add when you go to the App Store | Add when you go to the App Store |
+| Expo Insights | Nothing to set up. Shows on expo.dev | Nothing to set up |
+| Expo Services app (watch it all on your iPhone) | Ready | Ready |
+
+Every workflow is manual. Nothing runs or spends build minutes until the agent starts it.
+
+### Expo Launch
+
+Expo Launch builds an Expo app and sends it to TestFlight from a browser. You sign in with Apple, and Launch sets up the bundle id and certificates. It only reads **public** GitHub repositories, and your app copy should be private. So use Launch only for an app you are happy to make public. The link for an Expo app in a public repo is:
+
+`https://launch.expo.dev/?github=https://github.com/OWNER/REPO/tree/main/starters/expo-app`
+
+[Expo Launch](https://launch.expo.dev) · [About Launch](https://expo.dev/services/launch)
+
 ## Stack
 
 | Job | Tool | Where it runs |
@@ -34,16 +79,17 @@ This repository is public. It contains no real project ids, team ids, signing ke
 | Write code | Cursor or Grok Build cloud agents, or Claude Code | Cloud computer, driven from the phone |
 | Store code | GitHub | [github.com](https://github.com) |
 | App | Expo (`starters/expo-app`) or Exact (repository root) | Cloud computer. Exact pin: `pins.env` |
-| iPhone build | Expo Build, custom steps in `.eas/build/` | Expo cloud Mac |
+| iPhone build | Expo Build. Exact uses custom steps in `.eas/build/` | Expo cloud Mac |
 | Install on the iPhone | EAS internal distribution | Registration link, then the build link. Default for both starters |
-| Install, Exact fallback | AppDrop | [appdrop.app](https://appdrop.app), if the signed Exact build does not install |
+| Install with one share link | AppDrop | [appdrop.app](https://appdrop.app). Both starters. Also the fallback if the signed Exact build does not install |
+| Quick look, Expo app only | Expo Go | A tunnel from the cloud computer. No build |
 | Look at a change | Expo Simulators | Required before every update or install handoff |
 | Small fix, Expo app | EAS Update | Channels `preview` and `production`, runtime policy `appVersion` |
 | Small fix, Exact app | Exact update (`.eas/workflows/ota.yml`) | Expo cloud |
 | Watch it on the phone | Expo Services | [App Store](https://apps.apple.com/us/app/expo-services/id6822373026) |
 | Optional notes to Slack | Incoming Webhook | Extractable. See [examples/slack-webhook](examples/slack-webhook/README.md) |
 | Optional server | Snapback on Fly | [backend](backend/README.md). Off by default |
-| TestFlight | Expo Submit | Written, **not proven**. Ask first |
+| TestFlight | Expo Submit (`testflight.yml`) | Ask first. Unproven for Exact |
 
 ## After the ten questions
 
@@ -106,8 +152,15 @@ Names only. How to create each one is the [checklist](docs/setup-checklist.md).
 
 ## What was checked here
 
-Checked in this change: the Exact web tests, the Expo layout tests, `expo lint` in `starters/expo-app`, shell syntax, JSON, and `scripts/scan-secrets.sh`.
+Expo app, on the branch that added the Expo path (December 14, 2026):
 
-Not run, on purpose: Expo Build, Expo Simulators, device registration, internal install, AppDrop, Expo Submit, TestFlight, Fly, and Snapback. Exact's signed internal build and TestFlight upload stay unproven. This template does not publish to a real Expo account.
+- On the cloud computer: TypeScript, `expo lint`, the layout tests, and an iOS and web export. `expo-doctor` passed 20 of 20 checks.
+- Expo Go: the app opened in Expo Go SDK 58 on a cloud iPhone 17, from a tunnel. Home and Explore both loaded.
+- Workflows run on Expo's cloud from a scratch copy of the starter: `simulator.yml` (build, then the Maestro check passed), `appdrop.yml` (unsigned device build, then an AppDrop share link that loads), and `update.yml` (published to the `preview` channel). The simulator build opened on a cloud iPhone.
+- `internal.yml`, `testflight.yml` and `web.yml` passed Expo's workflow check but were not run. Internal builds and TestFlight need the app owner's Apple account.
 
-Not run, on purpose: Expo Build, Expo Simulators, AppDrop, Expo Submit, TestFlight, Fly, and Snapback. This template does not publish to a real Expo account.
+Not checked: installing on a real iPhone, watching an update apply on a device, Observe data arriving, Expo Launch, Expo Submit, TestFlight, Fly, and Snapback.
+
+Exact app: this change only adds two workflows and doc notes. Exact's device build, simulator build, and an AppDrop link were proven on another app made from this template. The new one-step `appdrop.yml` and `testflight.yml` passed Expo's workflow check and were not run. Exact's signed internal build and TestFlight upload stay unproven.
+
+This template does not publish to a real Expo account.
