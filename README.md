@@ -7,6 +7,10 @@ A public template for a new iPhone app that is built entirely from a phone. A cl
 The agent's first message is this block. Answer it in one go. Links and secret names for the setup that follows are in [docs/setup-checklist.md](docs/setup-checklist.md).
 
 ```text
+This template builds two kinds of iPhone app. Both use Expo Build, Expo Simulators (cloud iPhone), Expo Observe, Expo Workflows (cloud jobs), internal builds, and AppDrop.
+- Expo app (standard React Native with Expo Router). Also works with: Expo Go, Expo Update, TestFlight, Expo Launch, and a web version. The usual choice.
+- Exact app. Does not work with: Expo Go, Expo Update (it uses Exact's own signed updates instead), Expo Launch, or the web deploy. Its signed internal build and TestFlight are written but not yet proven; AppDrop is its proven install.
+
 Here are 10 choices for the new app. Just brain-dump your answers, voice-to-text is fine, skip anything you're unsure of and I'll use the recommended default.
 
 1. App type: Expo or Exact? Recommended: Expo.
@@ -15,12 +19,12 @@ Here are 10 choices for the new app. Just brain-dump your answers, voice-to-text
 4. GitHub account: yes or no? Recommended: yes. If no, I'll send the sign-up link.
 5. Expo account: yes or no? Recommended: yes. If no, I'll send the sign-up link.
 6. Expo Simulators (I check changes on a cloud phone before you install): yes or no? Recommended: yes.
-7. How the app gets on your iPhone: Expo Go (Expo only, a quick look), Internal build (register from a link, then install from a link), AppDrop, or TestFlight? Recommended: Internal build.
+7. How the app gets on your iPhone: Expo Go (Expo only, a quick look), Internal build (register from a link, then install from a link), AppDrop (one share link, free Apple ID works), TestFlight, or Expo Launch (Expo only, needs a public repo)? Pick one or more. Recommended: Internal build.
 8. Small updates without a new install: yes or no? Recommended: yes. Expo uses EAS Update. Exact uses Exact's own signed updates.
 9. Observe (startup time and errors): yes or no? Recommended: yes.
 10. Expo Services on your iPhone (watch builds and how the app is doing): install it? Recommended: yes. I'll send the App Store link.
 
-I'll play back the plan on one screen, then only ask for the sign-ups and tokens we actually need, each with a link. You will not run commands on your own computer.
+I'll play back the plan on one screen and save it in app-plan.yml, which you can change any time. Then I'll only ask for the sign-ups and tokens we actually need, each with a link. You will not run commands on your own computer.
 ```
 
 ### Your choices live in one file
@@ -34,7 +38,7 @@ This repository is public. It contains no real project ids, team ids, signing ke
 ## How to start a new app
 
 1. Open [Use this template](https://github.com/aidanpotts97/mobile-stack-template/generate) and make a **private** copy with your app's name.
-2. Open your coding agent (Claude Code or Cursor) on that private copy and say: "Start a new app from this template."
+2. Open any coding agent (Claude Code, Cursor, or another agent on a fresh cloud computer) on that private copy and say: "Start a new app from this template." The agent reads [AGENTS.md](AGENTS.md) and [app-plan.yml](app-plan.yml), and `scripts/init.sh` installs what the computer is missing.
 3. Optional: edit [app-plan.yml](app-plan.yml) first. Otherwise the agent sends the 10 questions above, with the file's values as the defaults. Answer them in one message. The first answer picks the app type:
    - **Expo**: a standard React Native app with Expo Router, in `starters/expo-app`. The usual choice.
    - **Exact**: an Exact app, at the repository root.

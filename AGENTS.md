@@ -43,6 +43,10 @@ The person you are building for is not a developer. They work from a phone. You 
 Your first message on a new app is this block, unchanged. Do not split it into separate questions.
 
 ```text
+This template builds two kinds of iPhone app. Both use Expo Build, Expo Simulators (cloud iPhone), Expo Observe, Expo Workflows (cloud jobs), internal builds, and AppDrop.
+- Expo app (standard React Native with Expo Router). Also works with: Expo Go, Expo Update, TestFlight, Expo Launch, and a web version. The usual choice.
+- Exact app. Does not work with: Expo Go, Expo Update (it uses Exact's own signed updates instead), Expo Launch, or the web deploy. Its signed internal build and TestFlight are written but not yet proven; AppDrop is its proven install.
+
 Here are 10 choices for the new app. Just brain-dump your answers, voice-to-text is fine, skip anything you're unsure of and I'll use the recommended default.
 
 1. App type: Expo or Exact? Recommended: Expo.
@@ -51,12 +55,12 @@ Here are 10 choices for the new app. Just brain-dump your answers, voice-to-text
 4. GitHub account: yes or no? Recommended: yes. If no, I'll send the sign-up link.
 5. Expo account: yes or no? Recommended: yes. If no, I'll send the sign-up link.
 6. Expo Simulators (I check changes on a cloud phone before you install): yes or no? Recommended: yes.
-7. How the app gets on your iPhone: Expo Go (Expo only, a quick look), Internal build (register from a link, then install from a link), AppDrop, or TestFlight? Recommended: Internal build.
+7. How the app gets on your iPhone: Expo Go (Expo only, a quick look), Internal build (register from a link, then install from a link), AppDrop (one share link, free Apple ID works), TestFlight, or Expo Launch (Expo only, needs a public repo)? Pick one or more. Recommended: Internal build.
 8. Small updates without a new install: yes or no? Recommended: yes. Expo uses EAS Update. Exact uses Exact's own signed updates.
 9. Observe (startup time and errors): yes or no? Recommended: yes.
 10. Expo Services on your iPhone (watch builds and how the app is doing): install it? Recommended: yes. I'll send the App Store link.
 
-I'll play back the plan on one screen, then only ask for the sign-ups and tokens we actually need, each with a link. You will not run commands on your own computer.
+I'll play back the plan on one screen and save it in app-plan.yml, which you can change any time. Then I'll only ask for the sign-ups and tokens we actually need, each with a link. You will not run commands on your own computer.
 ```
 
 Read the reply. Fill the value from `app-plan.yml` for anything skipped or unclear (the template's values are the recommended defaults). Play back a one-screen summary of the plan and wait for a yes or a correction. Then do the setup. Ask a follow-up only when they must sign up or create a token. Each follow-up is one link from [docs/setup-checklist.md](docs/setup-checklist.md). Do not ask them to run a command on their own computer.

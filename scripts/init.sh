@@ -74,8 +74,29 @@ case "$FRAMEWORK" in
     ;;
   expo)
     if ! command -v node >/dev/null 2>&1; then
-      echo "node is missing on this cloud computer" >&2
-      exit 1
+      # A bare cloud computer: install Node 22 (LTS) for this user from nodejs.org.
+      NODE_LINE=${NODE_LINE:-latest-v22.x}
+      case "$(uname -s)-$(uname -m)" in
+        Linux-x86_64) NODE_ARCH=linux-x64 ;;
+        Linux-aarch64|Linux-arm64) NODE_ARCH=linux-arm64 ;;
+        Darwin-arm64) NODE_ARCH=darwin-arm64 ;;
+        Darwin-x86_64) NODE_ARCH=darwin-x64 ;;
+        *) echo "node is missing and this system ($(uname -s) $(uname -m)) is not one this script installs for" >&2; exit 1 ;;
+      esac
+      NODE_FILE=$(curl -fsSL "https://nodejs.org/dist/$NODE_LINE/SHASUMS256.txt" | awk -v a="$NODE_ARCH" '$2 ~ ("-" a ".tar.gz$") {print $2; exit}')
+      if [ -z "$NODE_FILE" ]; then
+        echo "could not find a Node download for $NODE_ARCH" >&2
+        exit 1
+      fi
+      NODE_TMP=$(mktemp -d)
+      curl -fsSL "https://nodejs.org/dist/$NODE_LINE/$NODE_FILE" -o "$NODE_TMP/$NODE_FILE"
+      curl -fsSL "https://nodejs.org/dist/$NODE_LINE/SHASUMS256.txt" | grep " $NODE_FILE\$" > "$NODE_TMP/sum.txt"
+      (cd "$NODE_TMP" && { sha256sum -c sum.txt 2>/dev/null || shasum -a 256 -c sum.txt; })
+      mkdir -p "$HOME/.local/node"
+      tar -xzf "$NODE_TMP/$NODE_FILE" -C "$HOME/.local/node" --strip-components=1
+      rm -rf "$NODE_TMP"
+      export PATH="$HOME/.local/node/bin:$PATH"
+      echo "installed node $(node --version) in $HOME/.local/node. Add $HOME/.local/node/bin to PATH in later shells."
     fi
     cd "$APP_ROOT/starters/expo-app"
     if [ -f package-lock.json ]; then

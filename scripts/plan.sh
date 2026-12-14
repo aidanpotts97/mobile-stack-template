@@ -21,6 +21,11 @@ if [ ! -f "$PLAN" ]; then
   exit 1
 fi
 
+if ! command -v python3 >/dev/null 2>&1; then
+  echo "python3 is missing. Install it (for example apt-get install -y python3) and run this again." >&2
+  exit 1
+fi
+
 python3 - "$PLAN" "$GET" <<'PY'
 import re, sys
 
