@@ -14,7 +14,7 @@ A **secret** is a password-like value. It never goes in the chat if a secret box
 
 **Expo** is the usual choice for a new app. It is the React Native path, with Expo Router. Internal install, small over-the-air fixes, TestFlight, and the Expo docs all line up. The starter is `starters/expo-app`. The agent runs `bash scripts/init.sh --framework expo`.
 
-**Exact** is the other starter, at the repository root. Pick it when you want Exact's screens and Exact's own signed updates. The agent runs `bash scripts/init.sh --framework exact`. The signed internal iPhone build for Exact is written and **not yet proven**. If it does not install, the agent uses AppDrop.
+**Exact** is the other starter, at the repository root. Pick it when you want Exact's screens. The agent runs `bash scripts/init.sh --framework exact`. It builds the iPhone app with **Exact Build** ([exact.appdrop.app](https://exact.appdrop.app)): seconds, no Mac, and no Expo Build. You approve one Expo sign-in for it (item 5b below). The app installs through AppDrop. A signed internal build or TestFlight for Exact goes back to Expo Build and is **not yet proven**.
 
 **Save it as.** Nothing. The choice is the framework, not a secret.
 
@@ -292,6 +292,18 @@ Choose **Private**. Pick a short name (example: `my-app`). If the agent creates 
 **Save it as.** Nothing yet.
 
 **Check.** [expo.dev](https://expo.dev) shows your account name when you are signed in.
+
+### 5b. Exact Build sign-in, Exact apps only
+
+**What it is.** A one-time approval that lets the cloud computer build your Exact app with Exact Build, using your Expo account.
+
+**Why.** Exact Build makes the iPhone app file in seconds with no Mac. Its build limits count against your Expo account (15 minutes an hour, 60 a day, 4 hours a week).
+
+**Open this page.** The link the agent sends. Sign in to Expo on that page, approve, and tell the agent the number it shows.
+
+**Save it as.** The agent keeps the token as the agent secret `EXACT_TOKEN`, or in `~/.exact-build-token` on the cloud computer. It lasts 30 days. Never in git.
+
+**Check.** The agent runs `bash scripts/exact-build.sh whoami` and names your Expo account.
 
 ### 6. Connect GitHub to Expo
 

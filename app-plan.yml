@@ -9,6 +9,13 @@
 #    exact = Exact app (repository root).
 app_type: expo                # expo | exact
 
+# 1b. Exact apps only: what builds the iPhone app file. Ignored for an Expo app.
+#    exact-build  Exact Build (exact.appdrop.app). Seconds, no Mac, no Expo Build.
+#                 It makes an unsigned app, and AppDrop installs it.
+#    expo-build   Expo Build on a cloud Mac, with custom steps in .eas/build/.
+#                 Use it for a signed internal build or TestFlight.
+exact_builder: exact-build    # exact-build | expo-build
+
 # 2. A server for shared data. Most apps do not need one.
 backend: none                 # none | fly-snapback
 
