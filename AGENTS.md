@@ -210,7 +210,9 @@ Exact on Expo Build: `bash scripts/ota-keygen.sh`, then `.eas/workflows/ota.yml`
 5. Simulator app for Expo Simulators: `bash scripts/exact-build.sh build --target simulator` (see [Cloud simulator](#cloud-simulator-every-handoff)).
 6. `bash scripts/exact-build.sh pack` lists exactly what is uploaded: the Exact app files at the root, without `starters/`, `backend/`, `docs/`, `scripts/` or build output.
 
-What the script does for you: it pins the Exact commit from `pins.env` (prebuilt commits build fastest), reuses the last build's binary when native code did not change (`--full` turns that off), and sets a build number from the clock so AppDrop accepts each update. Limits per Expo account: 15 build minutes an hour, 60 a day, 4 hours a week, 4 builds at once. Builds that fail on the service side do not count.
+The script uploads a copy of the app, never changing the repository's `app.json`. In that copy it writes the update public key (from `EXACT_UPDATE_PUBLIC_KEY`, or the private key in `~/.mobile-stack-keys/app-updates.pem`, which it makes once if neither exists; save the printed public half as `EXACT_UPDATE_PUBLIC_KEY`). It also leaves Observe out of `"launch"`, because Observe's launch code is over Exact Build's 32 KiB launch limit (December 15, 2026). Say plainly that Observe is off in Exact Build installs. `EXACT_BUILD_KEEP_OBSERVE=1` keeps it, for when the limit changes.
+
+What the script does for you: it asks for the Exact commit from `pins.env` (prebuilt commits build fastest; Exact Build may use its own nearest snapshot instead), reuses the last build's binary when native code did not change (`--full` turns that off), and sets a build number from the clock so AppDrop accepts each update. Limits per Expo account: 15 build minutes an hour, 60 a day, 4 hours a week, 4 builds at once. Builds that fail on the service side do not count.
 
 Use Expo Build instead (`exact_builder: expo-build`) when the person wants a signed internal build or TestFlight, or Exact's signed over-the-air updates (`ota.yml`). Those need the profiles in `.eas/build/`.
 

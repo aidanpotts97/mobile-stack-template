@@ -58,11 +58,11 @@ You never run commands. The agent does that on its own cloud computer, and Expo 
 | AppDrop (one share link, free Apple ID works) | Ready. Profile `appdrop`, workflow `appdrop.yml` | Set up, not yet run. `bash scripts/exact-build.sh share`. The Expo Build route (`appdrop.yml`) is proven |
 | TestFlight | Set up. Profile `production`, workflow `testflight.yml`. Asks first | Set up, unproven. Workflow `testflight.yml`. Asks first |
 | Expo Launch (App Store from a browser) | Set up. Needs a **public** repo. See below | Not possible. Launch supports Expo, React Native and Flutter |
-| Exact Build (seconds, no Mac) | Not possible. Exact apps only | Set up, not yet run on a real account. The default builder: `bash scripts/exact-build.sh build` |
+| Exact Build (seconds, no Mac) | Not possible. Exact apps only | Ran on a real account (an app made from this template). The default builder: `bash scripts/exact-build.sh build` |
 | Expo Build | Ready | Only for a signed internal build or TestFlight, or when `exact_builder: expo-build` |
 | Expo Simulators (cloud iPhone) | Ready. Profile `simulator` | Set up, not yet run: Exact Build makes the simulator app (`--target simulator`), then `simulator:control app.install`. Profile `exact-ios-simulator` is the proven Expo Build route |
 | Expo Update (fixes without a new install) | Ready. Workflow `update.yml`. Run `eas update:configure` once per app | Not possible. Each fix is a new Exact Build sent to the same AppDrop link. Exact's own signed updates (`ota.yml`) need the Expo Build device build |
-| Expo Observe (startup time, errors) | Set up. On in real builds, off in Expo Go | Ready. `"launch": ["observe"]` |
+| Expo Observe (startup time, errors) | Set up. On in real builds, off in Expo Go | Off on Exact Build for now: Observe's launch code is over Exact Build's 32 KiB launch limit, so the upload leaves it out. Ready with Expo Build (`"launch": ["observe"]`) |
 | Expo Workflows (CI) | `internal`, `simulator`, `appdrop`, `update`, `testflight`, `web` | `device`, `simulator`, `appdrop`, `ota`, `testflight` |
 | Expo Submit | Set up inside `testflight.yml` | Set up inside `testflight.yml`, unproven |
 | Expo Hosting (web version) | Set up. Workflow `web.yml` | Not set up |
@@ -172,7 +172,7 @@ Expo app, on the branch that added the Expo path (December 14, 2026):
 
 Not checked: installing on a real iPhone, watching an update apply on a device, Observe data arriving, Expo Launch, Expo Submit, TestFlight, Fly, and Snapback.
 
-Exact Build (December 15, 2026): `scripts/exact-build.sh` was tested against a stand-in for the Exact Build service: sign-in, upload, waiting, a failed build with its error lines, the usage limit, the device `.ipa` and the simulator app. The real service answered as its docs say when called without a token. No real build has run yet, because that needs an Expo account to approve the sign-in.
+Exact Build (December 15, 2026): `scripts/exact-build.sh` was tested against a stand-in for the Exact Build service: sign-in, upload, waiting, a failed build with its error lines, the usage limit, the device `.ipa` and the simulator app. Then a real app made from this template was built on the real service from an Expo Linux sandbox: the first build took 85 seconds, a rebuild with no native change 9 seconds, and the `.ipa` installed through an AppDrop link. That run found two gaps, now handled in the upload copy: app.json needs a real update public key, and Observe's launch code is over Exact Build's 32 KiB launch limit. Exact Build used its own Exact snapshot (December 9) instead of the commit in `pins.env`.
 
 Exact app: this change only adds two workflows and doc notes. Exact's device build, simulator build, and an AppDrop link were proven on another app made from this template. The new one-step `appdrop.yml` and `testflight.yml` passed Expo's workflow check and were not run. Exact's signed internal build and TestFlight upload stay unproven.
 

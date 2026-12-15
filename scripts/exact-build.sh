@@ -8,6 +8,9 @@
 #   bash scripts/exact-build.sh login --match 42      finish it with the number the person sees
 #   bash scripts/exact-build.sh whoami                which Expo account the token belongs to
 #   bash scripts/exact-build.sh pack                  make the upload archive only, and check it
+#
+# The upload is a copy: the script writes the update public key into its
+# app.json and leaves Observe out of "launch" (see prepare_manifest).
 #   bash scripts/exact-build.sh build                 device .ipa into dist/
 #   bash scripts/exact-build.sh build --target simulator   simulator app into dist/simulator/
 #   bash scripts/exact-build.sh share                 device build, then an AppDrop link
@@ -152,20 +155,114 @@ cmd_usage() {
   echo
 }
 
+# The update key the app trusts. Expo Build writes it into app.json during the
+# build (scripts/ota-install-key.sh); Exact Build gets app.json as uploaded, so
+# this script writes it into the uploaded copy. The public half comes from
+# EXACT_UPDATE_PUBLIC_KEY, or from the private key in ~/.mobile-stack-keys. With
+# neither, it makes that private key once (never uploaded, never committed).
+KEYS_DIR=${APP_SIGNING_KEYS:-$HOME/.mobile-stack-keys}
+
+# Make the private key once if there is no public key to use. Not in a
+# subshell, so NEW_KEY reaches the caller.
+ensure_update_key() {
+  local pem=$KEYS_DIR/$1.pem
+  NEW_KEY=0
+  [ -n "${EXACT_UPDATE_PUBLIC_KEY:-}" ] && return 0
+  [ -f "$pem" ] && return 0
+  need openssl
+  mkdir -p "$KEYS_DIR"
+  chmod 700 "$KEYS_DIR"
+  ( umask 077; openssl genpkey -algorithm ed25519 -out "$pem" 2>/dev/null ) \
+    || die "could not make an update key at $pem"
+  echo "made a new update signing key at $pem (private: keep it off git)." >&2
+  echo "Save its public half, printed below, as the EAS variable EXACT_UPDATE_PUBLIC_KEY so later builds and updates use the same key." >&2
+  NEW_KEY=1
+}
+
+update_public_key() {
+  if [ -n "${EXACT_UPDATE_PUBLIC_KEY:-}" ]; then
+    printf '%s' "$EXACT_UPDATE_PUBLIC_KEY"
+    return 0
+  fi
+  need openssl
+  openssl pkey -in "$KEYS_DIR/$1.pem" -pubout -outform DER 2>/dev/null \
+    | python3 -c 'import base64,sys; d=sys.stdin.buffer.read(); sys.stdout.write(base64.b64encode(d[-32:]).decode())'
+}
+
+# Change the uploaded copy of app.json, never the one in the repository:
+# - put in the update public key (see above)
+# - leave Observe out of "launch": its launch code is over Exact Build's
+#   32 KiB launch budget (seen December 15, 2026). EXACT_BUILD_KEEP_OBSERVE=1 keeps it.
+prepare_manifest() {
+  local manifest=$1 key_id public
+  key_id=$(json_get "$manifest" deploy.signing.key app-updates)
+  if ! python3 - "$manifest" "$key_id" <<'PY'
+import base64, json, sys
+data = json.load(open(sys.argv[1], encoding="utf-8"))
+value = str(data.get("deploy", {}).get("signing", {}).get("keys", {}).get(sys.argv[2], ""))
+try:
+    ok = len(base64.b64decode(value.split(":", 1)[-1], validate=True)) == 32
+except Exception:
+    ok = False
+sys.exit(0 if ok else 1)
+PY
+  then
+    ensure_update_key "$key_id"
+    public=$(update_public_key "$key_id")
+    [ -n "$public" ] || die "could not read the update public key"
+    [ "$NEW_KEY" -eq 1 ] && echo "  EXACT_UPDATE_PUBLIC_KEY=$public" >&2
+    python3 - "$manifest" "$key_id" "$public" <<'PY'
+import base64, json, sys
+path, key_id, public = sys.argv[1:]
+public = public.strip()
+if len(base64.b64decode(public.split(":", 1)[-1], validate=True)) != 32:
+    sys.exit("the update public key must be 32 Ed25519 bytes in base64")
+data = json.load(open(path, encoding="utf-8"))
+signing = data.setdefault("deploy", {}).setdefault("signing", {})
+signing["key"] = key_id
+signing.setdefault("keys", {})[key_id] = public
+json.dump(data, open(path, "w", encoding="utf-8"), indent=2)
+open(path, "a", encoding="utf-8").write("\n")
+PY
+    echo "update key: wrote the public key into the uploaded app.json" >&2
+  fi
+  if [ "${EXACT_BUILD_KEEP_OBSERVE:-}" != 1 ]; then
+    python3 - "$manifest" <<'PY'
+import json, sys
+path = sys.argv[1]
+data = json.load(open(path, encoding="utf-8"))
+launch = data.get("launch")
+if isinstance(launch, list) and "observe" in launch:
+    launch = [m for m in launch if m != "observe"]
+    if launch:
+        data["launch"] = launch
+    else:
+        data.pop("launch")
+    json.dump(data, open(path, "w", encoding="utf-8"), indent=2)
+    open(path, "a", encoding="utf-8").write("\n")
+    sys.stderr.write("observe: left out of this build (over Exact Build's launch size limit). EXACT_BUILD_KEEP_OBSERVE=1 keeps it\n")
+PY
+  fi
+}
+
 # Upload only the Exact app: no other starters, server, docs, scripts or build output.
 # Exact Build needs app.contract at the archive root. Limits: 64 MiB packed,
 # 512 MiB or 20,000 files unpacked.
 cmd_pack() {
   [ -f "$APP_ROOT/app.contract" ] || die "no app.contract at $APP_ROOT. This only builds the Exact app."
-  local out=${1:-$WORK/app.tar.gz}
-  tar -czh -f "$out" -C "$APP_ROOT" \
+  local out=${1:-$WORK/app.tar.gz} stage=$WORK/stage
+  rm -rf "$stage"
+  mkdir -p "$stage"
+  tar -ch -f - -C "$APP_ROOT" \
     --exclude=./.git --exclude=./.exact --exclude=./.build --exclude=./.eas-cache \
     --exclude=./.eas --exclude=./.github --exclude=./.vscode \
     --exclude=./node_modules --exclude=./dist --exclude='./dist.*' --exclude=./target --exclude=./vendor \
     --exclude=./starters --exclude=./backend --exclude=./examples --exclude=./docs --exclude=./scripts \
     --exclude='./.env' --exclude='./.env.*' --exclude='*.pem' --exclude='*.p8' --exclude='*.p12' \
     --exclude='*.key' --exclude='*.mobileprovision' --exclude='*.ipa' --exclude='*.tar.gz' \
-    --exclude=./.exact-build-token --exclude=./.appdrop .
+    --exclude=./.exact-build-token --exclude=./.appdrop . | tar -x -f - -C "$stage"
+  [ -f "$stage/app.json" ] && prepare_manifest "$stage/app.json"
+  tar -cz -f "$out" -C "$stage" .
   local files bytes list=$WORK/archive-list
   tar -tzf "$out" > "$list"
   files=$(grep -vc '/$' "$list" || true)
@@ -309,6 +406,6 @@ case "$sub" in
   pack) cmd_pack ;;
   build) cmd_build "$@" ;;
   share) cmd_share "$@" ;;
-  -h|--help|"") sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//' ;;
+  -h|--help|"") awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0" ;;
   *) die "unknown command: $sub (try --help)" ;;
 esac
