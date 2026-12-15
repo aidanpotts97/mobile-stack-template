@@ -7,9 +7,9 @@ A public template for a new iPhone app that is built entirely from a phone. A cl
 The agent's first message is this block. Answer it in one go. Links and secret names for the setup that follows are in [docs/setup-checklist.md](docs/setup-checklist.md).
 
 ```text
-This template builds two kinds of iPhone app. Both use Expo Build, Expo Simulators (cloud iPhone), Expo Observe, Expo Workflows (cloud jobs), internal builds, and AppDrop.
-- Expo app (standard React Native with Expo Router). Also works with: Expo Go, Expo Update, TestFlight, Expo Launch, and a web version. The usual choice.
-- Exact app. Does not work with: Expo Go, Expo Update (it uses Exact's own signed updates instead), Expo Launch, or the web deploy. Its signed internal build and TestFlight are written but not yet proven; AppDrop is its proven install.
+This template builds two kinds of iPhone app. Both use Expo Simulators (cloud iPhone), Expo Observe, and AppDrop.
+- Expo app (standard React Native with Expo Router). Built with Expo Build. Also works with: Expo Go, Expo Update, internal builds, TestFlight, Expo Launch, Expo Workflows (cloud jobs), and a web version. The usual choice.
+- Exact app. Built with Exact Build: in seconds, with no Mac and no Expo Build. Installs with AppDrop. Does not work with: Expo Go, Expo Update, Expo Launch, or the web deploy. A signed internal build or TestFlight would go back to Expo Build, and that path is not yet proven.
 
 Here are 10 choices for the new app. Just brain-dump your answers, voice-to-text is fine, skip anything you're unsure of and I'll use the recommended default.
 
@@ -20,7 +20,7 @@ Here are 10 choices for the new app. Just brain-dump your answers, voice-to-text
 5. Expo account: yes or no? Recommended: yes. If no, I'll send the sign-up link.
 6. Expo Simulators (I check changes on a cloud phone before you install): yes or no? Recommended: yes.
 7. How the app gets on your iPhone: Expo Go (Expo only, a quick look), Internal build (register from a link, then install from a link), AppDrop (one share link, free Apple ID works), TestFlight, or Expo Launch (Expo only, needs a public repo)? Pick one or more. Recommended: Internal build.
-8. Small updates without a new install: yes or no? Recommended: yes. Expo uses EAS Update. Exact uses Exact's own signed updates.
+8. Small updates without a new install: yes or no? Recommended: yes. Expo uses EAS Update. Exact sends each fix as a fast new Exact Build to the same AppDrop link.
 9. Observe (startup time and errors): yes or no? Recommended: yes.
 10. Expo Services on your iPhone (watch builds and how the app is doing): install it? Recommended: yes. I'll send the App Store link.
 
@@ -55,12 +55,13 @@ You never run commands. The agent does that on its own cloud computer, and Expo 
 |---|---|---|
 | Expo Go (quick look, no install) | Ready. `npm run go`, then open the link in Expo Go | Not possible. Expo Go only runs Expo apps |
 | Internal build (register phone, install from a link) | Set up. Profile `preview`, workflow `internal.yml`. Needs a paid Apple Developer account | Set up, unproven. Profile `exact-ios-internal` |
-| AppDrop (one share link, free Apple ID works) | Ready. Profile `appdrop`, workflow `appdrop.yml` | Ready. Profile `exact-ios-device`, workflow `appdrop.yml` |
+| AppDrop (one share link, free Apple ID works) | Ready. Profile `appdrop`, workflow `appdrop.yml` | Set up, not yet run. `bash scripts/exact-build.sh share`. The Expo Build route (`appdrop.yml`) is proven |
 | TestFlight | Set up. Profile `production`, workflow `testflight.yml`. Asks first | Set up, unproven. Workflow `testflight.yml`. Asks first |
 | Expo Launch (App Store from a browser) | Set up. Needs a **public** repo. See below | Not possible. Launch supports Expo, React Native and Flutter |
-| Expo Build | Ready | Ready |
-| Expo Simulators (cloud iPhone) | Ready. Profile `simulator` | Ready. Profile `exact-ios-simulator` |
-| Expo Update (fixes without a new install) | Ready. Workflow `update.yml`. Run `eas update:configure` once per app | Exact's own signed updates instead. Workflow `ota.yml` |
+| Exact Build (seconds, no Mac) | Not possible. Exact apps only | Set up, not yet run on a real account. The default builder: `bash scripts/exact-build.sh build` |
+| Expo Build | Ready | Only for a signed internal build or TestFlight, or when `exact_builder: expo-build` |
+| Expo Simulators (cloud iPhone) | Ready. Profile `simulator` | Set up, not yet run: Exact Build makes the simulator app (`--target simulator`), then `simulator:control app.install`. Profile `exact-ios-simulator` is the proven Expo Build route |
+| Expo Update (fixes without a new install) | Ready. Workflow `update.yml`. Run `eas update:configure` once per app | Not possible. Each fix is a new Exact Build sent to the same AppDrop link. Exact's own signed updates (`ota.yml`) need the Expo Build device build |
 | Expo Observe (startup time, errors) | Set up. On in real builds, off in Expo Go | Ready. `"launch": ["observe"]` |
 | Expo Workflows (CI) | `internal`, `simulator`, `appdrop`, `update`, `testflight`, `web` | `device`, `simulator`, `appdrop`, `ota`, `testflight` |
 | Expo Submit | Set up inside `testflight.yml` | Set up inside `testflight.yml`, unproven |
@@ -87,7 +88,8 @@ Expo Launch builds an Expo app and sends it to TestFlight from a browser. You si
 | Write code | Cursor or Grok Build cloud agents, or Claude Code | Cloud computer, driven from the phone |
 | Store code | GitHub | [github.com](https://github.com) |
 | App | Expo (`starters/expo-app`) or Exact (repository root) | Cloud computer. Exact pin: `pins.env` |
-| iPhone build | Expo Build. Exact uses custom steps in `.eas/build/` | Expo cloud Mac |
+| iPhone build, Expo app | Expo Build | Expo cloud Mac |
+| iPhone build, Exact app | Exact Build (`scripts/exact-build.sh`). Expo Build with custom steps in `.eas/build/` only for signed builds | [exact.appdrop.app](https://exact.appdrop.app), no Mac. Docs: [exact.appdrop.app/docs](https://exact.appdrop.app/docs) |
 | Install on the iPhone | EAS internal distribution | Registration link, then the build link. Default for both starters |
 | Install with one share link | AppDrop | [appdrop.app](https://appdrop.app). Both starters. Also the fallback if the signed Exact build does not install |
 | Quick look, Expo app only | Expo Go | A tunnel from the cloud computer. No build |
@@ -121,7 +123,7 @@ Pages you will need, also listed in the checklist:
 ### The cloud agent
 
 1. Read [AGENTS.md](AGENTS.md) and [docs/setup-checklist.md](docs/setup-checklist.md). Ask Expo or Exact, then one checklist item at a time, with its link.
-2. `bash scripts/init.sh --framework expo` or `--framework exact`. Expo tests: `npm test` and `npx expo lint` in `starters/expo-app`. Exact tests: `bun exact.mjs test web` at the root.
+2. `bash scripts/init.sh --framework expo` or `--framework exact`. Expo tests: `npm test` and `npx expo lint` in `starters/expo-app`. Exact tests: `bun exact.mjs test web` at the root. For an Exact app, sign in to Exact Build once: `bash scripts/exact-build.sh login`, send the person the link, then `login --match <number>` with the number they read back.
 3. Ask for the app name and bundle id. `bash scripts/rename.sh --name "Name" --bundle-id com.example.name`.
 4. Create the Expo project (`npx eas-cli@27.1.0 init`). Keep `EXPO_TOKEN` in the agent secret store. Token page: [expo.dev/settings/access-tokens](https://expo.dev/settings/access-tokens).
 5. For an Exact app, generate the update key yourself: `bash scripts/ota-keygen.sh`. Upload `EXACT_UPDATE_PRIVATE_KEY` (file, secret) and `EXACT_UPDATE_PUBLIC_KEY` (sensitive). For an Expo app, run `eas update:configure` after `eas init` so the real update URL is written. The starter already sets the `appVersion` runtime policy and the channels.
@@ -149,6 +151,7 @@ Names only. How to create each one is the [checklist](docs/setup-checklist.md).
 | Name | Where | Required |
 |---|---|---|
 | `EXPO_TOKEN` | Cloud agent secret | Yes |
+| `EXACT_TOKEN` | Cloud agent secret, or `~/.exact-build-token` from `scripts/exact-build.sh login`. Lasts 30 days | Exact apps on Exact Build |
 | `EXACT_UPDATE_PRIVATE_KEY` | EAS production, file secret | Exact apps. The agent generates it |
 | `EXACT_UPDATE_PUBLIC_KEY` | EAS production, sensitive | Exact apps. The agent generates it |
 | `EXPO_ASC_API_KEY_PATH`, `EXPO_ASC_KEY_ID`, `EXPO_ASC_ISSUER_ID` | EAS secrets. The path is a file | Internal builds and TestFlight, unless Expo already stored the key |
@@ -168,6 +171,8 @@ Expo app, on the branch that added the Expo path (December 14, 2026):
 - `internal.yml`, `testflight.yml` and `web.yml` passed Expo's workflow check but were not run. Internal builds and TestFlight need the app owner's Apple account.
 
 Not checked: installing on a real iPhone, watching an update apply on a device, Observe data arriving, Expo Launch, Expo Submit, TestFlight, Fly, and Snapback.
+
+Exact Build (December 15, 2026): `scripts/exact-build.sh` was tested against a stand-in for the Exact Build service: sign-in, upload, waiting, a failed build with its error lines, the usage limit, the device `.ipa` and the simulator app. The real service answered as its docs say when called without a token. No real build has run yet, because that needs an Expo account to approve the sign-in.
 
 Exact app: this change only adds two workflows and doc notes. Exact's device build, simulator build, and an AppDrop link were proven on another app made from this template. The new one-step `appdrop.yml` and `testflight.yml` passed Expo's workflow check and were not run. Exact's signed internal build and TestFlight upload stay unproven.
 

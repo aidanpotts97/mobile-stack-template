@@ -15,7 +15,8 @@ When a step says **Confirm**, the agent stops and asks. The agent does not guess
 | Write and change code | Cloud coding agent (Cursor or Grok Build cloud agents, or Claude Code) | The agent's cloud computer, used from the phone |
 | Store code | GitHub | [github.com](https://github.com) |
 | App framework | Exact (web, iOS, and macOS) | The agent's cloud computer. Public source: [github.com/expo/exact](https://github.com/expo/exact) |
-| Build the iPhone app with no Mac | Expo Build, custom steps in `.eas/build/` | Expo's cloud Mac image `macos-tahoe-26.6-xcode-27.2` |
+| Build the iPhone app with no Mac, Exact app | Exact Build (`scripts/exact-build.sh`) | [exact.appdrop.app](https://exact.appdrop.app), on Linux |
+| Build the iPhone app with no Mac, Expo app (and signed Exact builds) | Expo Build, custom steps in `.eas/build/` for Exact | Expo's cloud Mac image `macos-tahoe-26.6-xcode-27.2` |
 | Install on a phone, default | EAS internal distribution | Expo cloud, then a link on the iPhone. No TestFlight |
 | Install on a phone, Exact fallback | AppDrop | [appdrop.app](https://appdrop.app). Use when the signed Exact internal build does not install |
 | Look at a change on a simulator | Expo Simulators | Expo's cloud |

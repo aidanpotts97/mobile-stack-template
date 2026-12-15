@@ -32,6 +32,7 @@ import re, sys
 path, get = sys.argv[1], sys.argv[2]
 allowed = {
     "app_type": {"expo", "exact"},
+    "exact_builder": {"exact-build", "expo-build"},
     "backend": {"none", "fly-snapback"},
     "install_on_iphone": {"expo-go", "internal", "appdrop", "testflight", "launch"},
     "simulators": {"yes", "no"},
@@ -44,6 +45,9 @@ allowed = {
     "slack_notes": {"yes", "no"},
 }
 multi = {"install_on_iphone"}
+# Lines added after the first version of this file. A plan copied before
+# then has no such line, and gets the default instead of an error.
+optional = {"exact_builder": "exact-build"}
 
 values, errors, notes = {}, [], []
 for number, raw in enumerate(open(path, encoding="utf-8"), 1):
@@ -69,7 +73,10 @@ for number, raw in enumerate(open(path, encoding="utf-8"), 1):
 
 for key in allowed:
     if key not in values:
-        errors.append(f"{key}: missing. Add the line back from the template")
+        if key in optional:
+            values[key] = optional[key]
+        else:
+            errors.append(f"{key}: missing. Add the line back from the template")
 
 if get:
     if get not in values:
@@ -89,10 +96,21 @@ if app == "exact":
                      ("web", "the web deploy is only set up for the Expo app")):
         if values.get(key) == "yes":
             notes.append(f"{key}: yes is ignored for an Exact app, because {why}")
-    if values.get("updates") == "yes":
-        notes.append("updates: an Exact app uses Exact's own signed updates (.eas/workflows/ota.yml), not Expo Update")
-    if "testflight" in routes or "internal" in routes:
-        notes.append("Exact's signed internal build and TestFlight are written but unproven. AppDrop is the proven route")
+    builder = values.get("exact_builder")
+    if builder == "exact-build":
+        if "appdrop" not in routes:
+            notes.append("exact_builder: Exact Build makes an unsigned app, and AppDrop is how it gets on the iPhone. Add appdrop to install_on_iphone")
+        if "testflight" in routes or "internal" in routes:
+            notes.append("internal and testflight need a signed build, which Exact Build does not make. Those two still use Expo Build (exact-ios-internal, testflight.yml), written but unproven")
+        if values.get("updates") == "yes":
+            notes.append("updates: with Exact Build, a small fix is a new Exact Build (seconds) sent to the same AppDrop link. Exact's signed updates (.eas/workflows/ota.yml) need the Expo Build device build")
+        if values.get("simulators") == "yes":
+            notes.append("simulators: Exact Build makes the simulator app (--target simulator), and the agent installs it on an Expo Simulator")
+    else:
+        if values.get("updates") == "yes":
+            notes.append("updates: an Exact app uses Exact's own signed updates (.eas/workflows/ota.yml), not Expo Update")
+        if "testflight" in routes or "internal" in routes:
+            notes.append("Exact's signed internal build and TestFlight are written but unproven. AppDrop is the proven route")
 if "launch" in routes:
     notes.append("launch: Expo Launch only reads public GitHub repositories. The agent asks before making the repo public")
 if "testflight" in routes:
@@ -113,11 +131,16 @@ workflows = "starters/expo-app/.eas/workflows" if app == "expo" else ".eas/workf
 route_words = {
     "expo-go": "Expo Go (npm run go)",
     "internal": "internal build (" + ("profile preview, internal.yml" if app == "expo" else "profile exact-ios-internal") + ")",
-    "appdrop": "AppDrop (appdrop.yml)",
+    "appdrop": "AppDrop (" + ("bash scripts/exact-build.sh share" if app == "exact" and values.get("exact_builder") == "exact-build" else "appdrop.yml") + ")",
     "testflight": "TestFlight (testflight.yml, asks first)",
     "launch": "Expo Launch (needs a public repo)",
 }
 print(f"App type: {app}, in {folder}")
+if app == "exact":
+    if values.get("exact_builder") == "exact-build":
+        print("Builder: Exact Build (bash scripts/exact-build.sh). No Mac, no Expo Build")
+    else:
+        print("Builder: Expo Build, custom steps in .eas/build/")
 print(f"Backend: {values['backend']}")
 print("On your iPhone: " + ", ".join(route_words[r] for r in routes))
 on = [k for k in ("simulators", "updates", "observe", "workflows", "maestro_check", "web",

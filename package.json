@@ -9,6 +9,8 @@
     "init": "bash scripts/init.sh",
     "rename": "bash scripts/rename.sh",
     "appdrop": "bash scripts/appdrop.sh",
+    "exact-build": "bash scripts/exact-build.sh build",
+    "share": "bash scripts/exact-build.sh share",
     "ota": "bash scripts/ota-push.sh",
     "web:export": "bash scripts/eas-web.sh"
   },
