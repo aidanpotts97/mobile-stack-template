@@ -106,6 +106,8 @@ if app == "exact":
             notes.append("updates: with Exact Build, a small fix is a new Exact Build (seconds) sent to the same AppDrop link. Exact's signed updates (.eas/workflows/ota.yml) need the Expo Build device build")
         if values.get("simulators") == "yes":
             notes.append("simulators: Exact Build makes the simulator app (--target simulator), and the agent installs it on an Expo Simulator")
+        if values.get("observe") == "yes":
+            notes.append("observe: off in Exact Build installs for now. Observe's launch code is over Exact Build's 32 KiB launch limit. Use exact_builder: expo-build to keep it")
     else:
         if values.get("updates") == "yes":
             notes.append("updates: an Exact app uses Exact's own signed updates (.eas/workflows/ota.yml), not Expo Update")
