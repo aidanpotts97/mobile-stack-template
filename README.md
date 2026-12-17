@@ -4,7 +4,9 @@ A public template for a new iPhone app that is built entirely from a phone. A cl
 
 ## Start here
 
-The agent's first message is this block. Answer it in one go. Links and secret names for the setup that follows are in [docs/setup-checklist.md](docs/setup-checklist.md).
+**Already know what you want?** Say “Build an Expo app from this template. Send an Expo Go preview, a live simulator in Expo Services, then an AppDrop install link.” The agent follows the [phone-first fast path](docs/phone-first-fast-path.md), without making you answer a setup questionnaire or run commands.
+
+Otherwise, answer these choices in one go. Links and secret names are in the [setup checklist](docs/setup-checklist.md).
 
 ```text
 This template builds two kinds of iPhone app. Both use Expo Simulators (cloud iPhone), Expo Observe, and AppDrop.
@@ -39,7 +41,7 @@ This repository is public. It contains no real project ids, team ids, signing ke
 
 1. Open [Use this template](https://github.com/aidanpotts97/mobile-stack-template/generate) and make a **private** copy with your app's name.
 2. Open any coding agent (Claude Code, Cursor, or another agent on a fresh cloud computer) on that private copy and say: "Start a new app from this template." The agent reads [AGENTS.md](AGENTS.md) and [app-plan.yml](app-plan.yml), and `scripts/init.sh` installs what the computer is missing.
-3. Optional: edit [app-plan.yml](app-plan.yml) first. Otherwise the agent sends the 10 questions above, with the file's values as the defaults. Answer them in one message. The first answer picks the app type:
+3. Optional: edit [app-plan.yml](app-plan.yml) first. The agent uses your request and plan defaults, and only asks about unresolved choices. The first answer picks the app type:
    - **Expo**: a standard React Native app with Expo Router, in `starters/expo-app`. The usual choice.
    - **Exact**: an Exact app, at the repository root.
 4. The agent sends you only the sign-up and token links you need, one at a time.
@@ -53,7 +55,7 @@ You never run commands. The agent does that on its own cloud computer, and Expo 
 
 | Expo service or install route | Expo app (`starters/expo-app`) | Exact app (root) |
 |---|---|---|
-| Expo Go (quick look, no install) | Ready. `npm run go`, then open the link in Expo Go | Not possible. Expo Go only runs Expo apps |
+| Expo Go (quick look, no install) | Ready. `npm run go:tunnel`; send the verified iPhone launch link | Not possible. Expo Go only runs Expo apps |
 | Internal build (register phone, install from a link) | Set up. Profile `preview`, workflow `internal.yml`. Needs a paid Apple Developer account | Set up, unproven. Profile `exact-ios-internal` |
 | AppDrop (one share link, free Apple ID works) | Ready. Profile `appdrop`, workflow `appdrop.yml` | Set up, not yet run. `bash scripts/exact-build.sh share`. The Expo Build route (`appdrop.yml`) is proven |
 | TestFlight | Set up. Profile `production`, workflow `testflight.yml`. Asks first | Set up, unproven. Workflow `testflight.yml`. Asks first |
@@ -101,7 +103,7 @@ Expo Launch builds an Expo app and sends it to TestFlight from a browser. You si
 | Optional server | Snapback on Fly | [backend](backend/README.md). Off by default |
 | TestFlight | Expo Submit (`testflight.yml`) | Ask first. Unproven for Exact |
 
-## After the ten questions
+## Setup links
 
 ### You, on a phone
 

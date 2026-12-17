@@ -114,4 +114,4 @@ case "$FRAMEWORK" in
     exit 2
     ;;
 esac
-echo "Then walk docs/setup-checklist.md. The phone install starts with device registration, then an internal build."
+echo "Set up only the selected routes (docs/setup-checklist.md). Device registration is for internal builds, not Expo Go or AppDrop."

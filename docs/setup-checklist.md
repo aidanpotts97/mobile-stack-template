@@ -1,6 +1,6 @@
 # Setup checklist
 
-The choices live in [app-plan.yml](../app-plan.yml), one line each. You can edit that file instead of answering, and change it later. The agent's first message is the copy-paste block in the README and in AGENTS.md: all 10 choices, each with a recommended default. The person answers in one message. Voice-to-text is fine. Anything they skip uses the recommended default. The agent plays back a one-screen plan, then asks a follow-up only for a sign-up or a token, with one direct link. No backend skips the Fly setup. Exact does not use Expo Go or EAS Update.
+The choices live in [app-plan.yml](../app-plan.yml). If the request already names the framework and outputs, take the [phone-first fast path](phone-first-fast-path.md). Use the README questionnaire only for open-ended requests. Ask only for setup the chosen routes actually need.
 
 **You** means the person on the phone. You tap links and approve sign-ins. You do not install developer tools and you do not run commands.
 
@@ -84,10 +84,9 @@ A fine-grained token is only if the agent says it still cannot see the repo: [gi
 
 **If yes, or after you sign up:**
 
-1. Connect GitHub to Expo: [expo.dev/settings/connections](https://expo.dev/settings/connections).
-2. Create an access token: [expo.dev/settings/access-tokens](https://expo.dev/settings/access-tokens). You see it once.
-3. The agent creates the project (`eas init`) and links the private repo. Project home: `https://expo.dev/accounts/YOUR-ACCOUNT/projects/YOUR-SLUG`. Docs: [Build from GitHub](https://docs.expo.dev/build/building-from-github).
-4. Environment variables (names only, values in Expo): [manage environment variables](https://docs.expo.dev/eas/environment-variables/manage/). Dashboard: Project settings → Environment variables.
+1. Check `eas whoami` and `eas project:info` first. Reuse authenticated access when it has the right account and scope. If needed, send the official sign-in approval link for the agent's CLI session; do not ask for credentials in chat.
+2. Link or create only the selected private app's project with `eas init`. Use [Expo's GitHub connection](https://expo.dev/settings/connections) only for jobs triggered from GitHub, not merely to run a workflow from the cloud checkout with EAS CLI.
+3. Create an [access token](https://expo.dev/settings/access-tokens) only if the chosen CI environment needs one. Use [EAS environment variables](https://docs.expo.dev/eas/environment-variables/manage/) only for secrets the chosen routes require.
 
 **Save it as.** `EXPO_TOKEN` in the cloud agent secret store. The project id can live in the private app config. It is not a password. Do not copy it into this public template.
 

@@ -4,7 +4,7 @@ December 2026. This is the original setup guide, updated with what worked while 
 
 The person on the phone is not a developer. They type requests and tap links. The agent runs every tool on a cloud computer. Nothing in this stack needs a Mac on a desk. Builds, signing, and updates run on Expo's cloud. An optional server runs on Fly.
 
-The agent's first message is the opening block in [setup-checklist.md](setup-checklist.md) and AGENTS.md: all 10 choices, answered in one go, then a one-screen plan. Then it follows Part B below.
+Use the [phone-first fast path](phone-first-fast-path.md) when the request already specifies Expo Go, a simulator, and AppDrop. The planning questionnaire in the README and Part B below are for open-ended or more advanced setups.
 
 When a step says **Confirm**, the agent stops and asks. The agent does not guess.
 

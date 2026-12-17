@@ -38,36 +38,19 @@ whether notes are sent and whether to keep a diary; under `never`, skip all of t
 
 The person you are building for is not a developer. They work from a phone. You work on a cloud computer. They tap links and approve sign-ins. They do not install Xcode, Node, Bun, Rust, or flyctl.
 
-**Read [app-plan.yml](app-plan.yml) first.** It is the app's choices file: app type, backend, how the app gets on the iPhone, and each Expo service. Every line lists all its allowed values, so it is also the list of what you can build here. Run `bash scripts/plan.sh` to check it and print the plan. Build only what it turns on. When the person says they changed the file, run `scripts/plan.sh` again, say in plain words what changed, and do the setup for the new choices. If `plan.sh` reports a problem, tell them which line and the allowed values. After the ten questions, write their answers into `app-plan.yml` and commit it, so the file always matches the app.
+**Read [app-plan.yml](app-plan.yml) first.** It is the app's choices file: app type, backend, how the app gets on the iPhone, and each Expo service. Every line lists all its allowed values, so it is also the list of what you can build here. Run `bash scripts/plan.sh` to check it and print the plan. Build only what it turns on. When the person says they changed the file, run `scripts/plan.sh` again, say in plain words what changed, and do the setup for the new choices. If `plan.sh` reports a problem, tell them which line and the allowed values. After resolving the plan, write their choices into `app-plan.yml` and commit it, so the file always matches the app.
 
-Your first message on a new app is this block, unchanged. Do not split it into separate questions.
+### Phone-first fast path
 
-```text
-This template builds two kinds of iPhone app. Both use Expo Simulators (cloud iPhone), Expo Observe, and AppDrop.
-- Expo app (standard React Native with Expo Router). Built with Expo Build. Also works with: Expo Go, Expo Update, internal builds, TestFlight, Expo Launch, Expo Workflows (cloud jobs), and a web version. The usual choice.
-- Exact app. Built with Exact Build: in seconds, with no Mac and no Expo Build. Installs with AppDrop. Does not work with: Expo Go, Expo Update, Expo Launch, or the web deploy. A signed internal build or TestFlight would go back to Expo Build, and that path is not yet proven.
+If the request already names the framework and deliverables, use it as the plan. Do not repeat the questionnaire or wait for a second yes to start reversible work. For “Expo Go → Expo Simulators → AppDrop”, use Expo, record those routes in the private app plan, and follow [the fast path](docs/phone-first-fast-path.md). The full planning prompt lives in the [README](README.md) for open-ended requests. Ask only about choices that materially change the result.
 
-Here are 10 choices for the new app. Just brain-dump your answers, voice-to-text is fine, skip anything you're unsure of and I'll use the recommended default.
+Check existing GitHub and Expo CLI access before asking for sign-in. Create the private repo yourself when authorized. While the owner approves any required sign-in or usage, prepare the app and install dependencies. Request one bounded approval for the known paid simulator/build work when the platform supports it; never bypass a required approval or block a free preview while waiting.
 
-1. App type: Expo or Exact? Recommended: Expo.
-2. Backend (a server for shared data): yes or no? Recommended: no.
-3. If you want a backend: Fly + Snapback. I'll send the Fly sign-up and token links when we set that up. Recommended: only if you said yes.
-4. GitHub account: yes or no? Recommended: yes. If no, I'll send the sign-up link.
-5. Expo account: yes or no? Recommended: yes. If no, I'll send the sign-up link.
-6. Expo Simulators (I check changes on a cloud phone before you install): yes or no? Recommended: yes.
-7. How the app gets on your iPhone: Expo Go (Expo only, a quick look), Internal build (register from a link, then install from a link), AppDrop (one share link, free Apple ID works), TestFlight, or Expo Launch (Expo only, needs a public repo)? Pick one or more. Recommended: Internal build.
-8. Small updates without a new install: yes or no? Recommended: yes. Expo uses EAS Update. Exact sends each fix as a fast new Exact Build to the same AppDrop link.
-9. Observe (startup time and errors): yes or no? Recommended: yes.
-10. Expo Services on your iPhone (watch builds and how the app is doing): install it? Recommended: yes. I'll send the App Store link.
-
-I'll play back the plan on one screen and save it in app-plan.yml, which you can change any time. Then I'll only ask for the sign-ups and tokens we actually need, each with a link. You will not run commands on your own computer.
-```
-
-Read the reply. Fill the value from `app-plan.yml` for anything skipped or unclear (the template's values are the recommended defaults). Play back a one-screen summary of the plan and wait for a yes or a correction. Then do the setup. Ask a follow-up only when they must sign up or create a token. Each follow-up is one link from [docs/setup-checklist.md](docs/setup-checklist.md). Do not ask them to run a command on their own computer.
+Send the first verified Expo Go link as soon as it is ready. Reuse that preview for edits when it stays healthy; if it changes, mark the old link superseded. Use the same revision for the phone and simulator. After the UI is accepted (when a review is requested) and the approved build has published, send one message with the latest Expo Go, live simulator (or recording if it ended), and AppDrop install links. No QR-only handoff or command for the user to run.
 
 How the answers map:
 
-1. Expo: `bash scripts/init.sh --framework expo` in `starters/expo-app`. Exact: `--framework exact` at the repository root, then sign in to Exact Build (see [Exact Build](#exact-build-exact-apps)).
+1. Expo: `bash scripts/init.sh --framework expo` from the repository root. Exact: `--framework exact` at the repository root, then sign in to Exact Build (see [Exact Build](#exact-build-exact-apps)).
 2. No backend is the default. Skip Fly when they say no.
 3. Only if yes: Fly + Snapback, `FLY_API_TOKEN` in the agent secret store and as a GitHub Actions secret, server keys as Fly secrets, `EXPO_PUBLIC_BACKEND_URL` as a plain EAS variable.
 4. No GitHub account: [github.com/signup](https://github.com/signup). Yes: connect it here and create a private repo from [the template](https://github.com/aidanpotts97/mobile-stack-template/generate).
@@ -86,7 +69,7 @@ The full build order is [docs/phone-only-stack-guide.md](docs/phone-only-stack-g
 
 ## Get the app on the iPhone
 
-Internal distribution is the default for both frameworks. Do this before AppDrop or TestFlight.
+Internal distribution is the general-plan default. Use only the route(s) the person chose; an AppDrop-only request does not need internal distribution or TestFlight.
 
 1. They have a paid Apple Developer account.
 2. `bash scripts/register-device.sh` and send the URL. They open it in Safari on the iPhone, install the profile (**Settings → General → VPN & Device Management**), and turn on **Developer Mode** (**Settings → Privacy & Security → Developer Mode**). [Apple's page](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device).
@@ -166,7 +149,7 @@ Each workflow run makes a new share link unless `update_link` is set. To keep on
 
 ## Expo Go (Expo app only)
 
-A quick look with no build: from `starters/expo-app`, `npx expo start --go --tunnel ngrok` (install `@expo/ngrok` globally first, or log in and use the default tunnel). Send the `exp://` link, or open it on a cloud iPhone with Expo Go (`simulator:start` with Expo Go and the tunnel URL). Expo Go cannot load new native modules and does not run Observe; anything native needs a real build.
+A quick look with no build: from `starters/expo-app`, `npx expo start --go --tunnel ngrok` (install `@expo/ngrok` globally first, or log in and use the default tunnel). Check the tunnel with [the preview verifier](docs/phone-first-fast-path.md#2-send-a-tappable-expo-go-preview-first), then send the HTTPS iPhone launch page, not a QR code or raw tunnel root. Open that same revision in Expo Go on a cloud iPhone. Expo Go cannot load new native modules and does not run Observe; anything native needs a real build.
 
 ## Workflows
 
