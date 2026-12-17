@@ -5,6 +5,7 @@
 /node_modules/
 /app.contract.d.ts
 /.exact/
+/.mobile-stack/
 /.env
 .env
 .env.*
@@ -28,3 +29,5 @@ vendor/
 .appdrop-url
 *.app
 .DS_Store
+__pycache__/
+*.pyc

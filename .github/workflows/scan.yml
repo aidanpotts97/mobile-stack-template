@@ -21,6 +21,8 @@ jobs:
           done
       - name: Check JSON
         run: |
-          python3 -c 'import json; json.load(open("eas.json")); json.load(open("app.json")); json.load(open("package.json"))'
+          python3 -c 'import json; json.load(open("eas.json")); json.load(open("app.json")); json.load(open("package.json")); json.load(open("starters/expo-app/app.json")); json.load(open(".cursor/environment.json"))'
       - name: Check app-plan.yml
         run: bash scripts/plan.sh
+      - name: Check the Expo fast path
+        run: bash scripts/bootstrap.test.sh

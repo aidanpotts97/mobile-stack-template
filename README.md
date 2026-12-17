@@ -4,48 +4,26 @@ A public template for a new iPhone app that is built entirely from a phone. A cl
 
 ## Start here
 
-The agent's first message is this block. Answer it in one go. Links and secret names for the setup that follows are in [docs/setup-checklist.md](docs/setup-checklist.md).
+Agents: read [AGENTS.md](AGENTS.md) and follow the Expo fast path at the top. That is the only required reading for the default app. Do not ask the 10 setup questions. Do not ask whether an update, a simulator, or an AppDrop build is allowed to spend money.
 
-```text
-This template builds two kinds of iPhone app. Both use Expo Simulators (cloud iPhone), Expo Observe, and AppDrop.
-- Expo app (standard React Native with Expo Router). Built with Expo Build. Also works with: Expo Go, Expo Update, internal builds, TestFlight, Expo Launch, Expo Workflows (cloud jobs), and a web version. The usual choice.
-- Exact app. Built with Exact Build: in seconds, with no Mac and no Expo Build. Installs with AppDrop. Does not work with: Expo Go, Expo Update, Expo Launch, or the web deploy. A signed internal build or TestFlight would go back to Expo Build, and that path is not yet proven.
+The default app is Expo. It reaches the iPhone three ways:
 
-Here are 10 choices for the new app. Just brain-dump your answers, voice-to-text is fine, skip anything you're unsure of and I'll use the recommended default.
+1. **Expo Go**, from a preview-channel link, sent as soon as the first update exists.
+2. **An Expo cloud simulator**, opened in the Expo Services app.
+3. **AppDrop**, one install link from an EAS build.
 
-1. App type: Expo or Exact? Recommended: Expo.
-2. Backend (a server for shared data): yes or no? Recommended: no.
-3. If you want a backend: Fly + Snapback. I'll send the Fly sign-up and token links when we set that up. Recommended: only if you said yes.
-4. GitHub account: yes or no? Recommended: yes. If no, I'll send the sign-up link.
-5. Expo account: yes or no? Recommended: yes. If no, I'll send the sign-up link.
-6. Expo Simulators (I check changes on a cloud phone before you install): yes or no? Recommended: yes.
-7. How the app gets on your iPhone: Expo Go (Expo only, a quick look), Internal build (register from a link, then install from a link), AppDrop (one share link, free Apple ID works), TestFlight, or Expo Launch (Expo only, needs a public repo)? Pick one or more. Recommended: Internal build.
-8. Small updates without a new install: yes or no? Recommended: yes. Expo uses EAS Update. Exact sends each fix as a fast new Exact Build to the same AppDrop link.
-9. Observe (startup time and errors): yes or no? Recommended: yes.
-10. Expo Services on your iPhone (watch builds and how the app is doing): install it? Recommended: yes. I'll send the App Store link.
+One command does that setup: `bash scripts/bootstrap.sh <slug>`. The slug is kebab-case `<app>-<agent-name>` (for example `grocery-list-cursor`). It is the GitHub repo name and the Expo slug. Repo names cannot contain spaces.
 
-I'll play back the plan on one screen and save it in app-plan.yml, which you can change any time. Then I'll only ask for the sign-ups and tokens we actually need, each with a link. You will not run commands on your own computer.
-```
-
-### Your choices live in one file
-
-[app-plan.yml](app-plan.yml) holds every choice above, one per line, with all the allowed values written next to it. The agent reads it first, so it knows what it can build. After you copy the template, change a word in that file (for example `app_type: expo` to `app_type: exact`, or add `appdrop` to `install_on_iphone`), save it on GitHub, and tell the agent "I changed app-plan.yml". The agent checks the file with `bash scripts/plan.sh` and tells you if a choice does not fit, such as Expo Go with an Exact app.
-
-The long version is [docs/phone-only-stack-guide.md](docs/phone-only-stack-guide.md). Agent rules are in [AGENTS.md](AGENTS.md).
+[app-plan.yml](app-plan.yml) already matches this path. Change a line only for a different stack (Exact, TestFlight, an internal build, a server). The long reference for those is [docs/setup-checklist.md](docs/setup-checklist.md) and [docs/phone-only-stack-guide.md](docs/phone-only-stack-guide.md).
 
 This repository is public. It contains no real project ids, team ids, signing keys, or webhook URLs. Your app should be a **private** copy.
 
 ## How to start a new app
 
-1. Open [Use this template](https://github.com/aidanpotts97/mobile-stack-template/generate) and make a **private** copy with your app's name.
-2. Open any coding agent (Claude Code, Cursor, or another agent on a fresh cloud computer) on that private copy and say: "Start a new app from this template." The agent reads [AGENTS.md](AGENTS.md) and [app-plan.yml](app-plan.yml), and `scripts/init.sh` installs what the computer is missing.
-3. Optional: edit [app-plan.yml](app-plan.yml) first. Otherwise the agent sends the 10 questions above, with the file's values as the defaults. Answer them in one message. The first answer picks the app type:
-   - **Expo**: a standard React Native app with Expo Router, in `starters/expo-app`. The usual choice.
-   - **Exact**: an Exact app, at the repository root.
-4. The agent sends you only the sign-up and token links you need, one at a time.
-5. When the first version is ready, the agent sends screenshots from a cloud iPhone, then the link that puts the app on your phone.
-
-You never run commands. The agent does that on its own cloud computer, and Expo builds the app in the cloud.
+1. Open [Use this template](https://github.com/aidanpotts97/mobile-stack-template/generate) and make a **private** copy. Name the repo in kebab-case, `<app>-<agent-name>`, with no spaces.
+2. Open a coding agent on that copy and say what the app should do. The agent runs `bash scripts/bootstrap.sh <slug>` and sends the Expo Go link before the features are finished.
+3. Tap the Expo Go link. Be signed in to Expo Go. If a page offers two buttons, tap **Expo Go**, not Development build. The simulator shows up in [Expo Services](https://apps.apple.com/us/app/expo-services/id6822373026). The AppDrop link installs the app. After a change, close Expo Go and tap the same link again.
+4. You never run commands. The only value you paste is an Expo access token, into the agent's secret box, from [expo.dev/settings/access-tokens](https://expo.dev/settings/access-tokens), and only if the agent says the token is missing.
 
 ## What works with each app type
 
@@ -53,7 +31,7 @@ You never run commands. The agent does that on its own cloud computer, and Expo 
 
 | Expo service or install route | Expo app (`starters/expo-app`) | Exact app (root) |
 |---|---|---|
-| Expo Go (quick look, no install) | Ready. `npm run go`, then open the link in Expo Go | Not possible. Expo Go only runs Expo apps |
+| Expo Go (quick look, no install) | Ready. `bash scripts/bootstrap.sh <slug>` prints a preview-channel link. Not a dev-server URL, and not an update-group link | Not possible. Expo Go only runs Expo apps |
 | Internal build (register phone, install from a link) | Set up. Profile `preview`, workflow `internal.yml`. Needs a paid Apple Developer account | Set up, unproven. Profile `exact-ios-internal` |
 | AppDrop (one share link, free Apple ID works) | Ready. Profile `appdrop`, workflow `appdrop.yml` | Set up, not yet run. `bash scripts/exact-build.sh share`. The Expo Build route (`appdrop.yml`) is proven |
 | TestFlight | Set up. Profile `production`, workflow `testflight.yml`. Asks first | Set up, unproven. Workflow `testflight.yml`. Asks first |
@@ -90,10 +68,9 @@ Expo Launch builds an Expo app and sends it to TestFlight from a browser. You si
 | App | Expo (`starters/expo-app`) or Exact (repository root) | Cloud computer. Exact pin: `pins.env` |
 | iPhone build, Expo app | Expo Build | Expo cloud Mac |
 | iPhone build, Exact app | Exact Build (`scripts/exact-build.sh`). Expo Build with custom steps in `.eas/build/` only for signed builds | [exact.appdrop.app](https://exact.appdrop.app), no Mac. Docs: [exact.appdrop.app/docs](https://exact.appdrop.app/docs) |
-| Install on the iPhone | EAS internal distribution | Registration link, then the build link. Default for both starters |
-| Install with one share link | AppDrop | [appdrop.app](https://appdrop.app). Both starters. Also the fallback if the signed Exact build does not install |
-| Quick look, Expo app only | Expo Go | A tunnel from the cloud computer. No build |
-| Look at a change | Expo Simulators | Required before every update or install handoff |
+| Install on the iPhone | AppDrop | Default. One share link at [appdrop.app](https://appdrop.app). Internal distribution is the paid-Apple route |
+| Quick look, Expo app only | Expo Go | A preview-channel update (`exp://u.expo.dev/...?channel-name=preview`). No local web server |
+| Look at a change | Expo Simulators | Workflow `simulator.yml`, opened in Expo Services. Do not block the Expo Go link on it |
 | Small fix, Expo app | EAS Update | Channels `preview` and `production`, runtime policy `appVersion` |
 | Small fix, Exact app | Exact update (`.eas/workflows/ota.yml`) | Expo cloud |
 | Watch it on the phone | Expo Services | [App Store](https://apps.apple.com/us/app/expo-services/id6822373026) |
@@ -101,7 +78,7 @@ Expo Launch builds an Expo app and sends it to TestFlight from a browser. You si
 | Optional server | Snapback on Fly | [backend](backend/README.md). Off by default |
 | TestFlight | Expo Submit (`testflight.yml`) | Ask first. Unproven for Exact |
 
-## After the ten questions
+## Accounts
 
 ### You, on a phone
 
@@ -122,17 +99,9 @@ Pages you will need, also listed in the checklist:
 
 ### The cloud agent
 
-1. Read [AGENTS.md](AGENTS.md) and [docs/setup-checklist.md](docs/setup-checklist.md). Ask Expo or Exact, then one checklist item at a time, with its link.
-2. `bash scripts/init.sh --framework expo` or `--framework exact`. Expo tests: `npm test` and `npx expo lint` in `starters/expo-app`. Exact tests: `bun exact.mjs test web` at the root. For an Exact app, sign in to Exact Build once: `bash scripts/exact-build.sh login`, send the person the link, then `login --match <number>` with the number they read back.
-3. Ask for the app name and bundle id. `bash scripts/rename.sh --name "Name" --bundle-id com.example.name`.
-4. Create the Expo project (`npx eas-cli@27.1.0 init`). Keep `EXPO_TOKEN` in the agent secret store. Token page: [expo.dev/settings/access-tokens](https://expo.dev/settings/access-tokens).
-5. For an Exact app, generate the update key yourself: `bash scripts/ota-keygen.sh`. Upload `EXACT_UPDATE_PRIVATE_KEY` (file, secret) and `EXACT_UPDATE_PUBLIC_KEY` (sensitive). For an Expo app, run `eas update:configure` after `eas init` so the real update URL is written. The starter already sets the `appVersion` runtime policy and the channels.
-6. Link every extra native module **before** the first device build. Over-the-air updates cannot add native code. A newly registered iPhone also needs a new build.
-7. Register the phone (`bash scripts/register-device.sh`), then the internal build (`bash scripts/internal-build.sh`). Send the build link. Exact's signed internal profile is unproven: if it does not install, publish with AppDrop from an EAS machine.
-8. Before every update or install handoff, run a cloud simulator and send screenshots at a narrow phone, a normal phone, landscape, and a wide layout when the catalog has one.
-9. Do not merge, and do not submit to TestFlight, until they say yes. TestFlight is the standard Expo path and is unproven for Exact. Fly is off unless they opt in.
+Follow the Expo fast path in [AGENTS.md](AGENTS.md). In short: `bash scripts/bootstrap.sh <slug>`, send the Expo Go link immediately, build the features, run `bash scripts/check-expo.sh` (typecheck, lint, and one `--export` if you changed code), run bootstrap again so the same preview channel updates, then send one message with the Expo Go link, the simulator note, and the AppDrop link. Do not start a web server or Playwright. Do not ask about cost. `bash scripts/scan-secrets.sh` before every push.
 
-`bash scripts/scan-secrets.sh` before every push.
+Exact, internal distribution, and TestFlight stay in [docs/phone-only-stack-guide.md](docs/phone-only-stack-guide.md). Do not merge, and do not submit to TestFlight, until they say yes.
 
 ## What is already in the starter
 
@@ -162,6 +131,8 @@ Names only. How to create each one is the [checklist](docs/setup-checklist.md).
 | Apple team id and `ascAppId` | Private `eas.json` only | When they ask for TestFlight |
 
 ## What was checked here
+
+Agents: this is a log of what was already verified. It is not a procedure. The procedure is the fast path in [AGENTS.md](AGENTS.md).
 
 Expo app, on the branch that added the Expo path (December 14, 2026):
 
