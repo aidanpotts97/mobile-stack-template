@@ -1,8 +1,9 @@
 # App plan: the choices for this app.
 #
-# You: change the word after a colon, save, and tell the agent "I changed app-plan.yml".
+# The default is the Expo fast path in AGENTS.md: Expo Go, a cloud simulator, and AppDrop.
+# An agent on that path does not ask the questions below. Change a word after a colon
+# only when you want a different stack, then tell the agent "I changed app-plan.yml".
 # Every line lists all its choices after the # sign. Leave a line as it is to keep it.
-# The agent: read this file first, play it back as the plan, and build only what it says.
 # `bash scripts/plan.sh` checks it and prints what each choice means.
 
 # 1. Which kind of app. expo = standard Expo app with Expo Router (starters/expo-app).
@@ -20,12 +21,12 @@ exact_builder: exact-build    # exact-build | expo-build
 backend: none                 # none | fly-snapback
 
 # 3. How the app gets on your iPhone. List more than one with commas.
-#    expo-go    quick look in the Expo Go app, no install. Expo apps only.
+#    expo-go    quick look in the Expo Go app, no install. Expo apps only. Default, with appdrop.
 #    internal   register your phone from a link, then install from a link. Paid Apple account.
 #    appdrop    one share link. A free Apple ID works (about 7 days per install).
 #    testflight Apple's tester app. The agent asks before every upload.
 #    launch     Expo Launch, from a browser. Expo apps only, and the repo must be public.
-install_on_iphone: internal   # expo-go | internal | appdrop | testflight | launch
+install_on_iphone: expo-go, appdrop   # expo-go | internal | appdrop | testflight | launch
 
 # 4. Expo services. yes or no for each.
 simulators: yes               # yes | no   cloud iPhone screenshots before every install or update

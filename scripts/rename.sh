@@ -3,7 +3,7 @@
 #   scripts/rename.sh --name "My App" --bundle-id com.example.myapp [--slug my-app]
 set -euo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-APP_ROOT=$(cd "$HERE/.." && pwd)
+APP_ROOT=${MOBILE_STACK_ROOT:-$(cd "$HERE/.." && pwd)}
 
 NAME=""
 BUNDLE=""
@@ -67,11 +67,17 @@ if expo_manifest.exists():
     block = expo.setdefault("expo", {})
     block["name"] = name
     block["slug"] = slug
+    block["scheme"] = slug
     ios = block.setdefault("ios", {})
     ios["bundleIdentifier"] = bundle
     android = block.setdefault("android", {})
     android["package"] = bundle
     expo_manifest.write_text(json.dumps(expo, indent=2) + "\n")
+    expo_pkg = root / "starters" / "expo-app" / "package.json"
+    if expo_pkg.exists():
+        pkg = json.loads(expo_pkg.read_text())
+        pkg["name"] = slug
+        expo_pkg.write_text(json.dumps(pkg, indent=2) + "\n")
     for flow in (root / "starters" / "expo-app" / "maestro").glob("*.yaml"):
         replace_text(flow)
 
@@ -86,4 +92,4 @@ launcher_text = re.sub(
 launcher.write_text(launcher_text)
 print(f"renamed to {name} ({bundle}), slug {slug}")
 PY
-echo "Check app.json and app.config.js, then run: bun exact.mjs test web"
+echo "renamed. Expo fast path: bash scripts/bootstrap.sh continues. Exact app: bun exact.mjs test web"

@@ -131,7 +131,7 @@ if errors:
 folder = "starters/expo-app" if app == "expo" else "the repository root"
 workflows = "starters/expo-app/.eas/workflows" if app == "expo" else ".eas/workflows"
 route_words = {
-    "expo-go": "Expo Go (npm run go)",
+    "expo-go": "Expo Go (preview channel link from scripts/bootstrap.sh)",
     "internal": "internal build (" + ("profile preview, internal.yml" if app == "expo" else "profile exact-ios-internal") + ")",
     "appdrop": "AppDrop (" + ("bash scripts/exact-build.sh share" if app == "exact" and values.get("exact_builder") == "exact-build" else "appdrop.yml") + ")",
     "testflight": "TestFlight (testflight.yml, asks first)",

@@ -1,6 +1,8 @@
 # Setup checklist
 
-The choices live in [app-plan.yml](../app-plan.yml), one line each. You can edit that file instead of answering, and change it later. The agent's first message is the copy-paste block in the README and in AGENTS.md: all 10 choices, each with a recommended default. The person answers in one message. Voice-to-text is fine. Anything they skip uses the recommended default. The agent plays back a one-screen plan, then asks a follow-up only for a sign-up or a token, with one direct link. No backend skips the Fly setup. Exact does not use Expo Go or EAS Update.
+Agents on the default path (Expo Go, a cloud simulator, AppDrop) read the fast path at the top of [AGENTS.md](../AGENTS.md) and stop. Do not ask these 10 questions. Do not ask whether an EAS update, a simulator, or an AppDrop build is allowed to spend money. This file is the reference for a different choice: Exact, internal distribution, TestFlight, Expo Launch, or a server.
+
+The choices live in [app-plan.yml](../app-plan.yml), one line each. The file already selects the fast path. Change it only for a different stack. Anything they skip uses the value already in the file. Ask a follow-up only for a sign-up or a token, with one direct link. No backend skips the Fly setup. Exact does not use Expo Go or EAS Update.
 
 **You** means the person on the phone. You tap links and approve sign-ins. You do not install developer tools and you do not run commands.
 
@@ -97,7 +99,7 @@ A fine-grained token is only if the agent says it still cannot see the repo: [gi
 
 **Opening choice.** Yes or no. Recommended: yes.
 
-**Recommendation: yes.** The agent uses Expo Simulators to open the app, take screenshots, and show you a narrow phone, a normal phone, landscape, and a wide layout when the device list has one. This spends Expo minutes and needs a paid Expo plan. Pricing: [expo.dev/pricing](https://expo.dev/pricing). The agent checks `simulator:availability` before it starts a session.
+**Recommendation: yes.** On the Expo fast path the simulator workflow is already approved. Start it. Do not ask about minutes or a plan. The workflow builds the iOS simulator app and runs Maestro. Open it in the Expo Services app. Pricing, only if a command refuses to start: [expo.dev/pricing](https://expo.dev/pricing).
 
 **If no:** the agent still will not ask you to run a simulator on your own computer. It will say it is skipping the pictures.
 
@@ -107,7 +109,7 @@ A fine-grained token is only if the agent says it still cannot see the repo: [gi
 
 ## 7. How should the app get onto the iPhone?
 
-**Opening choice.** Pick one. Recommended: Internal build. One or two lines each:
+**Opening choice.** The default in app-plan.yml is Expo Go and AppDrop. Pick something else only when you want a different install. One or two lines each:
 
 - **Expo Go** (Expo apps only). A quick look in the Expo Go app. It cannot run Observe or a development client. Not available for Exact.
 - **Internal build** (recommended). The agent sends a link, you tap it on the iPhone to register the phone, then you install from the build's link. No TestFlight. Needs the paid [Apple Developer Program](https://developer.apple.com/programs/enroll/).

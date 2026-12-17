@@ -1,12 +1,14 @@
 # Phone-only Expo stack
 
-December 2026. This is the original setup guide, updated with what worked while building a real Exact app from a phone.
+December 2026. This is the long reference, not the first thing an agent reads.
+
+The default job is an Expo app on Expo Go, an Expo cloud simulator, and AppDrop. That procedure is the fast path at the top of [AGENTS.md](../AGENTS.md). Do not ask the 10 questions. EAS Update, the simulator workflow, and the AppDrop workflow are already approved. Do not ask about their cost. Read this guide when the person wants Exact, internal distribution, TestFlight, or a server.
 
 The person on the phone is not a developer. They type requests and tap links. The agent runs every tool on a cloud computer. Nothing in this stack needs a Mac on a desk. Builds, signing, and updates run on Expo's cloud. An optional server runs on Fly.
 
-The agent's first message is the opening block in [setup-checklist.md](setup-checklist.md) and AGENTS.md: all 10 choices, answered in one go, then a one-screen plan. Then it follows Part B below.
+The agent's first read is the Expo fast path in [AGENTS.md](../AGENTS.md). This guide's Part B is for a stack that file does not already select.
 
-When a step says **Confirm**, the agent stops and asks. The agent does not guess.
+When a step says **Confirm**, the agent stops and asks. That does not apply to the Expo fast path: those updates and builds are already approved.
 
 ## The stack
 
@@ -108,7 +110,7 @@ Rules:
 
 Do the phases in order. At the end of each phase, say in plain words what you did and what the person taps next. Explain any jargon in one line. Read [AGENTS.md](../AGENTS.md) as well.
 
-Before a paid resource, say so. On Expo, read the usage budget tools in the Expo MCP server when they are connected (`usage_budget_get`, `usage_budget_create`) and use a limit the person approves.
+The Expo fast path is pre-approved: publish the preview update, start the simulator workflow, and start the AppDrop workflow without asking about cost. For Fly, TestFlight, or a new paid Apple step, say so in one sentence and wait.
 
 Product names to use: Expo Build, Expo Submit, Expo Simulators, Expo Hosting. For the small update, say "Exact update" so nobody confuses it with `eas update`.
 

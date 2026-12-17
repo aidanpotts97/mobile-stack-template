@@ -7,6 +7,12 @@
     "runtimeVersion": {
       "policy": "appVersion"
     },
+    "updates": {
+      "checkAutomatically": "ON_LOAD",
+      "requestHeaders": {
+        "expo-channel-name": "preview"
+      }
+    },
     "icon": "./assets/images/icon.png",
     "scheme": "expoapp",
     "userInterfaceStyle": "automatic",

@@ -7,6 +7,8 @@
     "test": "bun exact.mjs test web",
     "test:suggest": "bun test suggest.test.ts",
     "init": "bash scripts/init.sh",
+    "bootstrap": "bash scripts/bootstrap.sh",
+    "check:expo": "bash scripts/check-expo.sh",
     "rename": "bash scripts/rename.sh",
     "appdrop": "bash scripts/appdrop.sh",
     "exact-build": "bash scripts/exact-build.sh build",

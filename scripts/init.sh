@@ -100,18 +100,27 @@ case "$FRAMEWORK" in
     fi
     cd "$APP_ROOT/starters/expo-app"
     if [ -f package-lock.json ]; then
-      npm ci
+      LOCK_HASH=$(sha256sum package-lock.json 2>/dev/null | awk '{print $1}' || shasum -a 256 package-lock.json | awk '{print $1}')
+      STAMP=node_modules/.mobile-stack-lockhash
+      if [ -d node_modules/expo ] && [ -f "$STAMP" ] && [ "$(cat "$STAMP")" = "$LOCK_HASH" ]; then
+        echo "expo dependencies already installed"
+      else
+        npm ci
+        mkdir -p node_modules
+        printf '%s\n' "$LOCK_HASH" > "$STAMP"
+      fi
     else
       npm install
     fi
     echo "framework: expo"
     echo "project: $APP_ROOT/starters/expo-app"
-    echo "next: npm test && npx expo lint, from starters/expo-app"
-    echo "Run later Expo commands from starters/expo-app, with npx eas-cli@latest."
+    echo "next: bash scripts/bootstrap.sh <slug> from the repository root"
     ;;
   *)
     echo "framework must be exact or expo" >&2
     exit 2
     ;;
 esac
-echo "Then walk docs/setup-checklist.md. The phone install starts with device registration, then an internal build."
+if [ "$FRAMEWORK" = "exact" ]; then
+  echo "Then walk docs/setup-checklist.md."
+fi
