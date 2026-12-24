@@ -184,7 +184,7 @@ Names only. How to create each one is the [checklist](docs/setup-checklist.md).
 
 December 24, 2026, on Expo's cloud computers, from a fresh copy:
 
-- **Exact app:** the 7 web tests and the Slack test pass on `exact2-final`. The web app builds on Linux. The Mac app builds on a Mac, and it opens. Exact Build made the iPhone file and the simulator app. With Observe kept in, Exact Build refused the iPhone build, for the size reason in the table above.
+- **Exact app:** the 7 web tests and the Slack test pass on `exact2-final`. The web app builds on Linux. The Mac app builds on a Mac, and it opens. Exact Build made the iPhone file and the simulator app, and the simulator app opens on a cloud iPhone. With Observe kept in, Exact Build refused the iPhone build, for the size reason in the table above.
 - **Expo app:** install, layout tests, lint, types and the web build pass.
 - The new `web.yml` and `mac.yml` passed Expo's workflow check. Their scripts ran by hand. The workflows themselves have not run, and nothing was put online.
 
