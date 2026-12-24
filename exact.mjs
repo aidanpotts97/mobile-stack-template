@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, relative, resolve } from 'node:path';
 const seed = "../vendor/exact";
-const commit = "b84b24550a6890a9ffaa451c7e6c3e3b627671dc";
+const commit = "6c5aa5ea7ce7436deecdc363df92dac5e390a3f2";
 function worktreePaths(app) {
   const options = { cwd: app, encoding: "utf8", env: Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith("GIT_"))) }, git = spawnSync("git", ["rev-parse", "--show-toplevel"], options);
   if (git.status !== 0)

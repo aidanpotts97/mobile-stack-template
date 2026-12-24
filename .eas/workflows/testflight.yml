@@ -1,7 +1,7 @@
-name: TestFlight (Exact, unproven)
+name: TestFlight (Exact)
 
 # Exact store build (exact-ios-store), then upload to TestFlight. Written,
-# not yet proven for Exact. Uses the app owner's Apple account. Ask the app
+# not yet run for Exact from this template. Uses the app owner's Apple account. Ask the app
 # owner before every run. Manual only.
 on:
   workflow_dispatch: {}

@@ -1,0 +1,31 @@
+name: Web app
+
+# Builds the Exact web app and puts it on Expo Hosting. Without --prod it makes a
+# preview address only. The address can be opened by anyone who has it, so ask
+# first when the app shows private data. Run `bun exact.mjs test web` on your own
+# computer first. Manual only.
+on:
+  workflow_dispatch: {}
+
+jobs:
+  web:
+    name: Build and deploy a preview
+    runs_on: linux-large
+    environment: production
+    steps:
+      - uses: eas/checkout
+      - uses: eas/restore_cache
+        with:
+          key: exact-template-web-v1
+          path: .build/eas-cache
+      - name: Toolchain and public expo/exact
+        run: APP_EAS_CACHE=1 bash scripts/eas-prepare.sh
+      - name: Build
+        run: APP_EAS_CACHE=1 bash scripts/eas-web.sh
+      - name: Deploy a preview
+        run: npx --yes eas-cli@latest deploy --export-dir dist --non-interactive
+      - uses: eas/save_cache
+        if: ${{ always() }}
+        with:
+          key: exact-template-web-v1
+          path: .build/eas-cache

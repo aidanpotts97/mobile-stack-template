@@ -1,6 +1,6 @@
 # Signed ad hoc .ipa for EAS internal distribution.
 # Profile: exact-ios-internal.
-# UNPROVEN for Exact. The same signing steps as the store profile, with an
+# NOT YET RUN for Exact. The same signing steps as the store profile, with an
 # ad hoc profile (the devices registered before this build) instead of an
 # App Store profile. If this build does not install, use AppDrop
 # (exact-ios-device, unsigned) which is the path that has shipped.

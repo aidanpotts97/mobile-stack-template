@@ -4,7 +4,7 @@ The default app has **no backend**. Small notes can go to Slack instead (`sugges
 
 Snapback (package `snapback4` at version **0.4.33**) is the server. [Fly](https://fly.io) is the host. The phone never builds or deploys it. The cloud agent does.
 
-This folder is a template. It has not been deployed, and TestFlight is a separate unproven step. The shape matches a working Fly service: one always-on machine, a 1 GB volume, `snapback4 deploy` then `snapback4 serve`, and a check on `GET /auth/config`.
+This folder is a template. It has not been deployed from here. The shape matches a working Fly service: one always-on machine, a 1 GB volume, `snapback4 deploy` then `snapback4 serve`, and a check on `GET /auth/config`.
 
 ## What you change before the first deploy
 
@@ -29,7 +29,9 @@ Secrets that belong to the server (database URLs, third-party API keys) are Fly 
 
 The public address looks like `https://YOUR-APP-NAME.fly.dev`. That address is not a secret. The phone app may store it. Private keys stay on Fly.
 
-Public `expo/exact` does not include the Snapback client. The client is in `aidanpotts97/exact2` under `snapback4/`. After the server is up:
+**Expo app:** the npm package has everything. In `starters/expo-app`, run `npm install --save-exact snapback4@0.4.33` and read its README ("Choose the client"): `createApp` with the server's address, and the hooks in `snapback4/react`. Try it on a local server first: `npx snapback4 dev --port 4488 --memory --unsafe-dev-doors`. It holds made-up data in memory, and it is empty again when it stops.
+
+**Exact app:** public `expo/exact` does not include the Snapback client. It is three files, `snapback4/online/*.ts`, in `aidanpotts97/exact2`. Copy them into the app and commit them, so a build does not depend on another repository. After the server is up:
 
 1. Decide this **before the first device build**. A new network grant is native. An over-the-air update cannot add it later.
 2. In `app.ts`, grant fetch to that origin only (`net.fetch https://YOUR-APP-NAME.fly.dev`).
@@ -41,3 +43,7 @@ Public `expo/exact` does not include the Snapback client. The client is in `aida
 ## When to skip this folder
 
 Skip it when the app only shows its own screens, or when a form can post to Slack. Say so in the hand-off. Do not create a Fly app "just in case." A Fly machine can cost money. Tell the person before the first deploy, and link [Fly's pricing](https://fly.io/pricing).
+
+## Where it runs later
+
+Keep the server behind one address (`EXPO_PUBLIC_BACKEND_URL`) and keep all tables and rules in `backend/snapback/schema.q`. Then a move to another host changes one address, not the app's code. For an Exact app the address is also a grant in `app.ts`, so that move needs a new build.

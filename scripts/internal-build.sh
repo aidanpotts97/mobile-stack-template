@@ -37,7 +37,7 @@ case "$FRAMEWORK" in
     ;;
   exact)
     cd "$APP_ROOT"
-    echo "Exact internal signing is configured and unproven. If the build cannot install, use scripts/appdrop.sh." >&2
+    echo "Exact internal signing is set up and has not run yet. If the build cannot install, use scripts/appdrop.sh." >&2
     exec npx --yes eas-cli@27.1.0 build --platform ios --profile exact-ios-internal \
       --non-interactive --no-wait --refresh-ad-hoc-provisioning-profile
     ;;

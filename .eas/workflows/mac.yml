@@ -1,0 +1,35 @@
+name: Mac app
+
+# Builds the Exact Mac app on an Expo cloud Mac and keeps the zip as a file on
+# the run's page. Shares nothing. Manual only: it spends Mac build minutes.
+on:
+  workflow_dispatch: {}
+
+jobs:
+  mac:
+    name: Build the Mac app
+    runs_on: macos-large
+    image: macos-tahoe-26.6-xcode-27.2
+    environment: production
+    steps:
+      - uses: eas/checkout
+      - uses: eas/restore_cache
+        with:
+          key: exact-template-mac-v1
+          path: .build/eas-cache
+      - name: Toolchain and public expo/exact
+        run: APP_EAS_CACHE=1 bash scripts/eas-prepare.sh
+      - name: Metal toolchain
+        run: bash scripts/eas-metal.sh
+      - name: Build
+        run: APP_EAS_CACHE=1 bash scripts/eas-macos.sh
+      - uses: eas/upload_artifact
+        with:
+          type: build-artifact
+          name: Mac app
+          path: dist/*-macos.zip
+      - uses: eas/save_cache
+        if: ${{ always() }}
+        with:
+          key: exact-template-mac-v1
+          path: .build/eas-cache

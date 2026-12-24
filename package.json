@@ -12,7 +12,8 @@
     "exact-build": "bash scripts/exact-build.sh build",
     "share": "bash scripts/exact-build.sh share",
     "ota": "bash scripts/ota-push.sh",
-    "web:export": "bash scripts/eas-web.sh"
+    "web:export": "bash scripts/eas-web.sh",
+    "mac:export": "bash scripts/eas-macos.sh"
   },
   "dependencies": {}
 }

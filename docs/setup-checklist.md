@@ -1,6 +1,6 @@
 # Setup checklist
 
-The choices live in [app-plan.yml](../app-plan.yml), one line each. You can edit that file instead of answering, and change it later. The agent's first message is the copy-paste block in the README and in AGENTS.md: all 10 choices, each with a recommended default. The person answers in one message. Voice-to-text is fine. Anything they skip uses the recommended default. The agent plays back a one-screen plan, then asks a follow-up only for a sign-up or a token, with one direct link. No backend skips the Fly setup. Exact does not use Expo Go or EAS Update.
+The choices live in [app-plan.yml](../app-plan.yml), one line each. You can edit that file instead of answering, and change it later. The agent's first message is the copy-paste block in the README and in AGENTS.md: all the choices, each with a recommended default. The person answers in one message. Voice-to-text is fine. Anything they skip uses the recommended default. The agent plays back a one-screen plan, then asks a follow-up only for a sign-up or a token, with one direct link. No backend skips the Fly setup. Exact does not use Expo Go or EAS Update.
 
 **You** means the person on the phone. You tap links and approve sign-ins. You do not install developer tools and you do not run commands.
 
@@ -14,7 +14,7 @@ A **secret** is a password-like value. It never goes in the chat if a secret box
 
 **Expo** is the usual choice for a new app. It is the React Native path, with Expo Router. Internal install, small over-the-air fixes, TestFlight, and the Expo docs all line up. The starter is `starters/expo-app`. The agent runs `bash scripts/init.sh --framework expo`.
 
-**Exact** is the other starter, at the repository root. Pick it when you want Exact's screens. The agent runs `bash scripts/init.sh --framework exact`. It builds the iPhone app with **Exact Build** ([exact.appdrop.app](https://exact.appdrop.app)): seconds, no Mac, and no Expo Build. You approve one Expo sign-in for it (item 5b below). The app installs through AppDrop. A signed internal build or TestFlight for Exact goes back to Expo Build and is **not yet proven**.
+**Exact** is the other starter, at the repository root. Pick it when you want Exact's screens, or iPhone, web and Mac from one codebase. The agent runs `bash scripts/init.sh --framework exact`. It builds the iPhone app with **Exact Build** ([exact.appdrop.app](https://exact.appdrop.app)): seconds, no Mac, and no Expo Build. You approve one Expo sign-in for it (item 5b below). The app installs through AppDrop. It also makes a web app and a Mac app from the same code. A signed internal build or TestFlight for Exact uses Expo Build and has **not run from this template yet**.
 
 **Save it as.** Nothing. The choice is the framework, not a secret.
 
@@ -112,7 +112,7 @@ A fine-grained token is only if the agent says it still cannot see the repo: [gi
 - **Expo Go** (Expo apps only). A quick look in the Expo Go app. It cannot run Observe or a development client. Not available for Exact.
 - **Internal build** (recommended). The agent sends a link, you tap it on the iPhone to register the phone, then you install from the build's link. No TestFlight. Needs the paid [Apple Developer Program](https://developer.apple.com/programs/enroll/).
 - **AppDrop.** One share link, for Expo and Exact apps. No paid Apple account needed: a free Apple ID install lasts about 7 days; a paid account about a year. Also the fallback when a signed Exact build does not install. [appdrop.app](https://appdrop.app).
-- **TestFlight.** Apple's tester app. Standard for an Expo app after you say yes. **Unproven for Exact.** You install from the TestFlight app, not from the build page.
+- **TestFlight.** Apple's tester app. Standard for an Expo app after you say yes. For Exact it is set up and has not run yet. You install from the TestFlight app, not from the build page.
 - **Expo Launch** (Expo apps only). Gets an Expo app to TestFlight from a browser, with Sign in with Apple. It only works with a **public** GitHub repository, so it is only for an app you are happy to make public. [launch.expo.dev](https://launch.expo.dev).
 
 Internal build steps (register, install the profile, Developer Mode, then the build link) are under [Register and install](#register-and-install) below. A phone you register later needs a **new build**.
@@ -158,6 +158,16 @@ Sign in with the Expo account from question 5. What it shows, from [Expo's annou
 **Save it as.** Nothing.
 
 **Check.** The app shows your Expo account. After the first build, that build is in the Builds list.
+
+## 11. Web and Mac
+
+**Opening choice.** Web, Mac, both, or neither. Recommended: neither, until you need it.
+
+**Web** works for both kinds of app. The agent puts it on Expo Hosting, at an address that anyone with the link can open. **Mac** is for Exact apps only. The agent builds it on an Expo cloud Mac and sends you a zip. macOS asks you to confirm before it opens, because the app has no Apple Developer ID signature.
+
+**Save it as.** `web:` and `mac:` in `app-plan.yml`.
+
+**Check.** The web address opens on your phone. The Mac app opens on your Mac.
 
 ---
 
@@ -209,14 +219,14 @@ A non-interactive build passes `--refresh-ad-hoc-provisioning-profile` so the ne
 
 **Check.** The app icon is on the home screen and it opens. You do not need a computer, and you do not need the agent to be serving a dev server for a **preview** build.
 
-**Exact, if that install fails.** The signed internal build is configured and unproven. The agent tells you, then uses AppDrop (items 11 and 12). Do not keep retrying a failing Exact internal build without saying so.
+**Exact, if that install fails.** The signed internal build is set up and has not run yet. The agent tells you, then uses AppDrop (items 11 and 12). Do not keep retrying a failing Exact internal build without saying so.
 
 ### How the three install routes compare
 
 | Route | What you need | How long | Best for |
 |---|---|---|---|
 | Internal distribution (default) | Paid Apple Developer account, the registration link, then the build link | A few taps, then a cloud build. A brand-new membership can add 24–72 hours the first time a device is registered | Getting the app on your iPhone without TestFlight |
-| TestFlight | The same paid account, plus you say yes. Install the TestFlight app | Apple's processing after the upload, often 10–15 minutes once the upload is accepted. Exact's upload is unproven | Testers and the App Store path. Standard for an Expo app |
+| TestFlight | The same paid account, plus you say yes. Install the TestFlight app | Apple's processing after the upload, often 10–15 minutes once the upload is accepted. Exact's upload has not run from here yet | Testers and the App Store path. Standard for an Expo app |
 | AppDrop | An Apple ID. A paid account makes the install last about a year; a free one about 7 days | The cloud build, then one link | Expo or Exact, without a paid Apple account. Exact, when the signed internal build does not install. A share link that stays the same |
 
 ---
@@ -435,7 +445,7 @@ Those names are the ones Expo's CI docs use: [provide an App Store Connect API t
 
 **What it is.** Apple's tester app. You install the build from the TestFlight app, not from the build page.
 
-**Why.** This is the path toward the App Store. For an **Expo** app it is the standard submit path (`eas build --profile production` then `eas submit`). For an **Exact** app the upload is still **unproven**.
+**Why.** This is the path toward the App Store. For an **Expo** app it is the standard submit path (`eas build --profile production` then `eas submit`). For an **Exact** app the upload has **not run from here yet**.
 
 **Open these pages when the agent asks:**
 
@@ -521,7 +531,7 @@ You will tap a few approvals. You will not run the commands.
 
 **Save it as.** Nothing.
 
-**Check.** You see one summary of all 10 choices before any setup starts.
+**Check.** You see one summary of all the choices before any setup starts.
 
 ### A2. Tools on the cloud computer
 
@@ -604,7 +614,7 @@ After the first Exact device or internal build, save its id as plain text `APP_O
 
 **What it is.** The agent does not merge to the main branch, and does not upload to TestFlight, until you say yes.
 
-**Why.** Merging can ship. TestFlight is item 14. It is the standard path for Expo and unproven for Exact.
+**Why.** Merging can ship. TestFlight is item 14. It is the standard path for Expo. For Exact it has not run from here yet.
 
 **Open this page.** None until you want TestFlight.
 

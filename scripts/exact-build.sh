@@ -192,7 +192,7 @@ update_public_key() {
 # Change the uploaded copy of app.json, never the one in the repository:
 # - put in the update public key (see above)
 # - leave Observe out of "launch": its launch code is over Exact Build's
-#   32 KiB launch budget (seen December 15, 2026). EXACT_BUILD_KEEP_OBSERVE=1 keeps it.
+#   32 KiB launch budget (seen again December 24, 2026). EXACT_BUILD_KEEP_OBSERVE=1 keeps it.
 prepare_manifest() {
   local manifest=$1 key_id public
   key_id=$(json_get "$manifest" deploy.signing.key app-updates)
@@ -277,7 +277,7 @@ cmd_pack() {
 }
 
 # The commit of public expo/exact this app uses. Commits with a prebuilt
-# snapshot build fastest, so keep pins.env in step with exact.mjs.
+# snapshot build fastest, so keep pins.env in step with exact.mjs. exact2-final is one.
 exact_rev() {
   if [ -f "$APP_ROOT/pins.env" ]; then
     sed -n 's/^EXACT_REV=//p' "$APP_ROOT/pins.env" | head -1

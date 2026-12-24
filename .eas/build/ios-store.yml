@@ -1,6 +1,6 @@
 # Signed App Store .ipa, using EAS-managed iOS credentials.
 # Profile: exact-ios-store.
-# UNPROVEN: a finished EAS build is not the same as Apple accepting the upload.
+# NOT YET RUN from this template: a finished EAS build is not the same as Apple accepting the upload.
 # Do not set withoutCredentials on this profile, or buildCredentials is empty.
 # Do not run this until the person on the phone agrees to a TestFlight submit.
 build:

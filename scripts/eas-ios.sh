@@ -64,7 +64,8 @@ PY
       exit 1
     fi
     # No --unsigned. Exact signs with the identity and profile eas-sign.sh exported.
-    # Store upload and ad hoc internal install are both unproven for Exact.
+    # Exact's own recipe (docs/recipes/expo-build-ios.md at the pin) says this route has
+    # reached TestFlight. It has not been run from this template yet.
     bun exact.mjs ios --device --release --archive "$APP_ROOT/dist/$PRODUCT.ipa" --json \
       > "$APP_ROOT/dist/ios-$MODE.json"
     test -f "$APP_ROOT/dist/$PRODUCT.ipa"

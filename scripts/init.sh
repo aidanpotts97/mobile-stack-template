@@ -31,10 +31,10 @@ if [ -z "$FRAMEWORK" ]; then
   cat <<'EOF' >&2
 Ask which framework before continuing. Do not guess.
 
-  exact  One Contract file. Exact updates. The signed internal install and
-         TestFlight are unproven, so AppDrop is the fallback that has shipped.
-  expo   React Native with Expo Router. This is the usual choice for a new app:
-         internal distribution, EAS Update, and TestFlight are the standard path.
+  expo   React Native with Expo Router. Expo Go, Expo Build, Expo
+         Update, Observe, TestFlight and a web version.
+  exact  Exact 2. iPhone, web and Mac from one codebase. Exact
+         Build and AppDrop put it on the iPhone in about a minute.
 
 Then run: bash scripts/init.sh --framework exact
       or: bash scripts/init.sh --framework expo

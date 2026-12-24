@@ -5,8 +5,9 @@
 # The agent: read this file first, play it back as the plan, and build only what it says.
 # `bash scripts/plan.sh` checks it and prints what each choice means.
 
-# 1. Which kind of app. expo = standard Expo app with Expo Router (starters/expo-app).
-#    exact = Exact app (repository root).
+# 1. Which kind of app.
+#    expo   A standard Expo app with Expo Router (starters/expo-app).
+#    exact  An Exact app (repository root). iPhone, web and Mac from one codebase.
 app_type: expo                # expo | exact
 
 # 1b. Exact apps only: what builds the iPhone app file. Ignored for an Expo app.
@@ -33,7 +34,8 @@ updates: yes                  # yes | no   small fixes without a new install
 observe: yes                  # yes | no   startup time and errors from real installs
 workflows: yes                # yes | no   one-tap cloud jobs (build, AppDrop, update, TestFlight)
 maestro_check: yes            # yes | no   automatic screen check after a simulator build. Expo apps only
-web: no                       # yes | no   a web version on Expo Hosting. Expo apps only
+web: no                       # yes | no   a web version on Expo Hosting
+mac: no                       # yes | no   a Mac app. Exact apps only
 expo_services_app: yes        # yes | no   watch builds and the app from the Expo Services iPhone app
 
 # 5. Extras.
